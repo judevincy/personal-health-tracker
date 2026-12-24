@@ -19,8 +19,6 @@ Apple Health and Health Connect, one card per person, laid out your way.
 
 <sub>Screenshots use sample data.</sub>
 
-Built with Claude.
-
 </div>
 
 > [!IMPORTANT]
