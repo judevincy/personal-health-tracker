@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" alt="Personal Health Tracker in Home Assistant" width="480"></p>
+
 # Personal Health Tracker in Home Assistant
 
 Shows the health data your phones already send to Home Assistant (Apple Health on iPhone, Health Connect on Android). It adds no new phone-to-HA data path.
