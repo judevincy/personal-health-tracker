@@ -44,7 +44,9 @@ Apple Health and Health Connect, one card per person, laid out your way.
 ### 1. Add the integration files
 **Manual (tested):** choose **Code > Download ZIP** on this page and copy the folder `custom_components/personal_health_tracker` into `/config/custom_components/`.
 
-**HACS (not yet tested with this repository):** in HACS open the **⋮** menu, choose **Custom repositories**, add `https://github.com/judevincy/personal-health-tracker` with type **Integration**, then download it.
+**Marketplace, Home Assistant 2026.11 or newer (not yet tested with this repository):** go to **Settings > Marketplace**, select **Add from link**, enter `https://github.com/judevincy/personal-health-tracker` and select **Add**. Open the repository and select **Install**. Adding a link needs a connected GitHub account, and the Marketplace asks for it the first time.
+
+**HACS, Home Assistant 2026.10 (not tested):** open the HACS **⋮** menu, choose **Custom repositories**, add the same link with type **Integration**, then download it.
 
 Restart Home Assistant.
 
