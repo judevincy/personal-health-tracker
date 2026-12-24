@@ -26,6 +26,7 @@ class Reading:
     entity_id: str
     device_name: str
     platform: str
+    updated: datetime | None = None
 
 
 def _number(state: str) -> float | None:
@@ -59,5 +60,5 @@ def best_readings(
                 value, out_unit = raw, unit or sensor.metric.unit
             else:
                 value, out_unit = convert(number, unit, sensor.metric.unit)
-            chosen[key] = Reading(key, value, out_unit, sensor.entity_id, report.name, report.platform)
+            chosen[key] = Reading(key, value, out_unit, sensor.entity_id, report.name, report.platform, rest[0] if rest else None)
     return chosen

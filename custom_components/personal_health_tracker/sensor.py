@@ -1,7 +1,8 @@
 """One summary sensor per person and metric, filled from that person's first phone with fresh data."""
 from __future__ import annotations
 
-from homeassistant.components.sensor import SensorEntity, SensorStateClass
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
+from homeassistant.const import EntityCategory
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
@@ -29,6 +30,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, add: AddEnt
             add(new)
 
     entry.async_on_unload(async_dispatcher_connect(hass, signal(entry.entry_id), add_new))
+    add([LastData(hub, p["name"]) for p in hub.people])
     add_new()
 
 
@@ -63,3 +65,21 @@ class HealthSensor(PersonEntity, SensorEntity):
             return {}
         return {"source_entity": r.entity_id, "source_device": r.device_name,
                 "source_platform": r.platform, "group": BY_KEY[self.key].group}
+
+
+class LastData(PersonEntity, SensorEntity):
+    """When this person's newest live reading arrived. Shows in the Activity panel with its time."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_icon = "mdi:clock-check-outline"
+    _attr_name = "Last data received"
+
+    def __init__(self, hub: Hub, person: str) -> None:
+        super().__init__(hub, person)
+        self._attr_unique_id = f"{hub.entry.entry_id}_{slugify(person)}_last_data"
+
+    @property
+    def native_value(self):
+        times = [r.updated for r in self.hub.readings.get(self.person, {}).values() if r.updated]
+        return max(times) if times else None
