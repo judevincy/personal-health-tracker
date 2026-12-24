@@ -1,0 +1,16 @@
+{
+  "config": {
+    "step": {
+      "notice": {"title": "Medical notice", "description": "{notice}", "data": {"accept": "I understand"}},
+      "consent": {"title": "Consent", "description": "Health data is personal. One person can agree for everyone whose phones are listed, if they have asked them.",
+        "data": {"by": "Name of person agreeing", "mode": "Who agrees", "agree": "I agree to show this health data in Home Assistant"}},
+      "discover": {"title": "Health sensors found", "description": "{found}\n\nOn each phone, open the Home Assistant app and allow all Health access (iPhone: finish the Health Access sheet, Done stays grey until a data range is chosen; Android: allow Health Connect). Then tick Check again.",
+        "data": {"enable_switched_off": "Switch on health sensors that are off", "recheck": "Check again"}},
+      "people": {"title": "Person and phones", "description": "Choose the phones in the order to trust them. The first phone with a value wins.", "data": {"name": "Name", "devices": "Phones"}},
+      "history": {"title": "History", "description": "How much past data to bring in, where the phone has it.", "data": {"history": "History"}},
+      "backup": {"title": "Backups", "description": "{status}", "data": {"understood": "I understand"}}
+    },
+    "error": {"backup_not_encrypted": "Turn on backup encryption, or tick I understand."},
+    "abort": {"consent_required": "Consent is needed to continue.", "single_instance_allowed": "Already set up."}
+  }
+}
