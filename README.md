@@ -11,7 +11,7 @@ Installed and running on Home Assistant 2026.12: setup flow, per-person Health s
 
 ## What you get
 - One device per person with **Health summary** (the live metrics and which original sensor each comes from), **Fresh data**, **Last data received** and **Refresh now**.
-- A dashboard card: grouped tiles, sleep shown in hours and minutes, gentle animations (off if your system asks for reduced motion).
+- A dashboard card: grouped tiles, sleep shown in hours and minutes, goal rings (Move, Exercise, Stand, when the phone sends both value and goal), trend lines for heart rate (24 h) and sleep (7 days), tap a tile for history, time of last update, and gentle animations (off if your system asks for reduced motion).
 - Nothing is preset: you choose the people, phones and sensors during setup. Your dashboards are not touched.
 - Optional copy sensor per metric (off by default; the original sensors are used).
 
@@ -45,4 +45,4 @@ The phone app decides when to send. iPhone: in the background when iOS allows, o
 This integration cannot create phone widgets; the Home Assistant phone app does.
 
 ## Not done yet
-Alerts and notifications, a widget builder screen, history import, long-term trends, screenshots.
+Alerts and notifications, a widget builder screen, history import, long-term statistics, screenshots.
