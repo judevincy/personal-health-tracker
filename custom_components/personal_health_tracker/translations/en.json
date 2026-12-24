@@ -1,17 +1,77 @@
 {
   "config": {
     "step": {
-      "notice": {"title": "Medical notice", "description": "{notice}", "data": {"accept": "I understand"}},
-      "consent": {"title": "Consent", "description": "Health data is personal. One person can agree for everyone whose phones are listed, if they have asked them.",
-        "data": {"by": "Name of person agreeing", "mode": "Who agrees", "agree": "I agree to show this health data in Home Assistant"}},
-      "devices": {"title": "Which devices to track", "description": "Tick only the devices you want health data from. Nothing is read, switched on or changed on the others.", "data": {"devices": "Devices"}},
-      "discover": {"title": "Health sensors found", "description": "{found}\n\nOn each phone, open the Home Assistant app and allow all Health access (iPhone: finish the Health Access sheet, Done stays grey until a data range is chosen; Android: allow Health Connect). Then tick Check again.",
-        "data": {"enable_switched_off": "Switch on health sensors that are off", "recheck": "Check again"}},
-      "people": {"title": "Person and phones", "description": "Tick only the phones this person actively uses. Order = trust: the first phone with a value wins. Readings older than 48 hours are ignored as stale.", "data": {"name": "Name", "devices": "Phones", "add_another": "Add another person after this"}},
-      "history": {"title": "History", "description": "How much past data to bring in, where the phone has it.", "data": {"history": "History"}},
-      "backup": {"title": "Backups", "description": "{status}", "data": {"understood": "I understand"}}
+      "notice": {
+        "title": "Medical notice",
+        "description": "![](/personal_health_tracker/img/notice.svg)\n\n{notice}",
+        "data": {
+          "accept": "I understand"
+        }
+      },
+      "consent": {
+        "title": "Consent",
+        "description": "![](/personal_health_tracker/img/consent.svg)\n\nHealth data is personal. One person can agree for everyone whose phones are listed, if they have asked them.",
+        "data": {
+          "by": "Name of person agreeing",
+          "mode": "Who agrees",
+          "agree": "I agree to show this health data in Home Assistant",
+          "back": "Go back to the previous page (then press Submit)"
+        }
+      },
+      "devices": {
+        "title": "Which devices to track",
+        "description": "![](/personal_health_tracker/img/devices.svg)\n\nTick only the devices you want health data from. Nothing is read, switched on or changed on the others.",
+        "data": {
+          "devices": "Devices",
+          "back": "Go back to the previous page (then press Submit)"
+        }
+      },
+      "discover": {
+        "title": "Health sensors found",
+        "description": "![](/personal_health_tracker/img/discover.svg)\n\n{found}\n\nOn each phone, open the Home Assistant app and allow all Health access (iPhone: finish the Health Access sheet, Done stays grey until a data range is chosen; Android: allow Health Connect). Then tick Check again.",
+        "data": {
+          "enable_switched_off": "Switch on health sensors that are off",
+          "recheck": "Check again",
+          "back": "Go back to the previous page (then press Submit)"
+        }
+      },
+      "people": {
+        "title": "Person and phones",
+        "description": "![](/personal_health_tracker/img/people.svg)\n\nTick only the phones this person actively uses. Order = trust: the first phone with a value wins. Readings older than 48 hours are ignored as stale.",
+        "data": {
+          "name": "Name",
+          "devices": "Phones",
+          "add_another": "Add another person after this",
+          "back": "Go back to the previous page (then press Submit)"
+        }
+      },
+      "history": {
+        "title": "History",
+        "description": "![](/personal_health_tracker/img/history.svg)\n\nHow much past data to bring in, where the phone has it.",
+        "data": {
+          "history": "History",
+          "back": "Go back to the previous page (then press Submit)"
+        }
+      },
+      "backup": {
+        "title": "Backups",
+        "description": "![](/personal_health_tracker/img/backup.svg)\n\n{status}",
+        "data": {
+          "understood": "I understand",
+          "back": "Go back to the previous page (then press Submit)"
+        }
+      }
     },
-    "error": {"no_devices": "Pick at least one device.", "backup_not_encrypted": "Turn on backup encryption, or tick I understand."},
-    "abort": {"consent_required": "Consent is needed to continue.", "single_instance_allowed": "Already set up."}
+    "error": {
+      "no_devices": "Pick at least one device.",
+      "backup_not_encrypted": "Turn on backup encryption, or tick I understand.",
+      "notice_required": "Tick I understand to continue.",
+      "name_required": "Enter a name.",
+      "consent_required": "Consent is needed to continue."
+    },
+    "abort": {
+      "consent_required": "Consent is needed to continue.",
+      "single_instance_allowed": "Already set up."
+    }
   }
 }

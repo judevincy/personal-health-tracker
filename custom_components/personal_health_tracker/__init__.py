@@ -12,6 +12,19 @@ from .const import DOMAIN
 PLATFORMS = ["sensor"]
 
 
+async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+    """Serve the illustrations so the setup pages can show them."""
+    from pathlib import Path
+
+    from homeassistant.components.http import StaticPathConfig
+
+    img = Path(__file__).parent / "www" / "img"
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig("/personal_health_tracker/img", str(img), True)]
+    )
+    return True
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data.setdefault(DOMAIN, {})
     from pathlib import Path

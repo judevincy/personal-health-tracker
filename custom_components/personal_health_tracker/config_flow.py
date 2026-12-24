@@ -1,4 +1,8 @@
-"""Install flow (the people step asks which phones are active): notice, consent, sensor discovery, permissions, history, backup check, people."""
+"""Install flow: notice, consent, devices, discovery, people, history, backup check.
+
+Every page after the first has a "Go back" tick box (Home Assistant flows have no native back
+button). Ticking it and pressing Submit returns to the previous page with earlier answers kept.
+"""
 from __future__ import annotations
 
 from typing import Any
@@ -16,6 +20,8 @@ from .const import (
 from .discovery import DISABLED, HAS_DATA
 from .snapshot import phones
 
+BACK = vol.Optional("back", default=False)
+
 
 def _backup_password_set(hass) -> bool | None:
     """True/False when HA tells us, None when we cannot tell (then the user confirms by hand)."""
@@ -28,12 +34,18 @@ def _backup_password_set(hass) -> bool | None:
         return None
 
 
+def _label(r) -> str:
+    kind = "Apple Health" if r.platform == "ios" else "Health Connect"
+    return f"{r.name} ({kind}, {r.count(HAS_DATA)} with data, {r.count(DISABLED)} off)"
+
+
 class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}
         self._selected: list[str] = []   # device ids the user chose to track
+        self._history = "30"
 
     def _chosen(self):
         return [r for r in phones(self.hass) if r.device_id in self._selected]
@@ -45,54 +57,62 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
 
     # 1. medical notice
     async def async_step_notice(self, user_input=None) -> ConfigFlowResult:
+        errors = {}
         if user_input is not None:
-            self._data[CONF_NOTICE_ACCEPTED] = True
-            return await self.async_step_consent()
+            if user_input.get("accept"):
+                self._data[CONF_NOTICE_ACCEPTED] = True
+                return await self.async_step_consent()
+            errors["base"] = "notice_required"
         return self.async_show_form(
             step_id="notice",
-            data_schema=vol.Schema({vol.Required("accept"): bool}),
+            data_schema=vol.Schema({vol.Optional("accept", default=bool(self._data.get(CONF_NOTICE_ACCEPTED))): bool}),
             description_placeholders={"notice": MEDICAL_NOTICE},
+            errors=errors,
         )
 
     # 2. consent: one person may agree for all, or each person agrees
     async def async_step_consent(self, user_input=None) -> ConfigFlowResult:
+        errors = {}
+        prev = self._data.get(CONF_CONSENT, {})
         if user_input is not None:
-            if not user_input["agree"]:
-                return self.async_abort(reason="consent_required")
-            self._data[CONF_CONSENT] = {"by": user_input["by"], "mode": user_input["mode"]}
-            return await self.async_step_devices()
+            if user_input.get("back"):
+                return await self.async_step_notice()
+            if not user_input.get("by", "").strip():
+                errors["by"] = "name_required"
+            elif not user_input.get("agree"):
+                errors["base"] = "consent_required"
+            else:
+                self._data[CONF_CONSENT] = {"by": user_input["by"].strip(), "mode": user_input["mode"]}
+                return await self.async_step_devices()
         return self.async_show_form(
             step_id="consent",
             data_schema=vol.Schema({
-                vol.Required("by"): str,
-                vol.Required("mode", default="one_for_all"): vol.In(["one_for_all", "each_person"]),
-                vol.Required("agree"): bool,
+                vol.Optional("by", default=prev.get("by", "")): str,
+                vol.Optional("mode", default=prev.get("mode", "one_for_all")): vol.In(["one_for_all", "each_person"]),
+                vol.Optional("agree", default=bool(prev)): bool,
+                BACK: bool,
             }),
+            errors=errors,
         )
 
     # 3. choose which devices to track (nothing is touched on the others)
     async def async_step_devices(self, user_input=None) -> ConfigFlowResult:
-        reports = phones(self.hass)
         errors = {}
         if user_input is not None:
-            if user_input["devices"]:
+            if user_input.get("back"):
+                return await self.async_step_consent()
+            if user_input.get("devices"):
                 self._selected = list(user_input["devices"])
                 return await self.async_step_discover()
             errors["base"] = "no_devices"
-        options = [
-            selector.SelectOptionDict(
-                value=r.device_id,
-                label=f"{r.name} ({'Apple Health' if r.platform == 'ios' else 'Health Connect'}, "
-                      f"{r.count(HAS_DATA)} with data, {r.count(DISABLED)} off)",
-            )
-            for r in reports
-        ]
+        options = [selector.SelectOptionDict(value=r.device_id, label=_label(r)) for r in phones(self.hass)]
         return self.async_show_form(
             step_id="devices",
             data_schema=vol.Schema({
-                vol.Required("devices", default=self._selected): selector.SelectSelector(
+                vol.Optional("devices", default=self._selected): selector.SelectSelector(
                     selector.SelectSelectorConfig(options=options, multiple=True)
                 ),
+                BACK: bool,
             }),
             errors=errors,
         )
@@ -100,13 +120,10 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
     # 4 + 5. discovery and permissions, for the chosen devices only
     async def async_step_discover(self, user_input=None) -> ConfigFlowResult:
         reports = self._chosen()
-        lines = []
-        for r in reports:
-            lines.append(
-                f"{r.name} ({'Apple Health' if r.platform == 'ios' else 'Health Connect'}): "
-                f"{r.count(HAS_DATA)} with data, {r.count(DISABLED)} switched off"
-            )
+        lines = [_label(r) for r in reports]
         if user_input is not None:
+            if user_input.get("back"):
+                return await self.async_step_devices()
             if user_input.get("enable_switched_off"):
                 reg = er.async_get(self.hass)
                 for r in reports:
@@ -121,65 +138,80 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
             data_schema=vol.Schema({
                 vol.Optional("enable_switched_off", default=True): bool,
                 vol.Optional("recheck", default=False): bool,
+                BACK: bool,
             }),
-            description_placeholders={"found": "\n".join(lines) or "No phones found."},
+            description_placeholders={"found": "\n".join(lines) or "No devices chosen."},
         )
 
-    # people and device order
+    # people and device order (several people allowed)
     async def async_step_people(self, user_input=None) -> ConfigFlowResult:
-        reports = self._chosen()
-        options = [selector.SelectOptionDict(value=r.device_id, label=f"{r.name} ({r.count(HAS_DATA)} sensors with data)") for r in reports]
+        errors = {}
         if user_input is not None:
-            # only phones the user says are active are kept
-            self._data.setdefault(CONF_PEOPLE, []).append(
-                {"name": user_input["name"], "devices": user_input["devices"]}
-            )
-            if user_input.get("add_another"):
-                return await self.async_step_people()
-            return await self.async_step_history()
+            if user_input.get("back"):
+                self._data.pop(CONF_PEOPLE, None)
+                return await self.async_step_discover()
+            if not user_input.get("name", "").strip():
+                errors["name"] = "name_required"
+            elif not user_input.get("devices"):
+                errors["devices"] = "no_devices"
+            else:
+                self._data.setdefault(CONF_PEOPLE, []).append(
+                    {"name": user_input["name"].strip(), "devices": user_input["devices"]}
+                )
+                if user_input.get("add_another"):
+                    return await self.async_step_people()
+                return await self.async_step_history()
+        options = [selector.SelectOptionDict(value=r.device_id, label=_label(r)) for r in self._chosen()]
         return self.async_show_form(
             step_id="people",
             data_schema=vol.Schema({
-                vol.Required("name"): str,
-                vol.Required("devices"): selector.SelectSelector(
+                vol.Optional("name", default=""): str,
+                vol.Optional("devices", default=[]): selector.SelectSelector(
                     selector.SelectSelectorConfig(options=options, multiple=True)
                 ),
                 vol.Optional("add_another", default=False): bool,
+                BACK: bool,
             }),
+            errors=errors,
         )
 
-    # 5. history
+    # 6. history
     async def async_step_history(self, user_input=None) -> ConfigFlowResult:
         if user_input is not None:
-            self._data[CONF_HISTORY_DAYS] = HISTORY_CHOICES[user_input["history"]]
+            if user_input.get("back"):
+                self._data.pop(CONF_PEOPLE, None)
+                return await self.async_step_people()
+            self._history = user_input["history"]
+            self._data[CONF_HISTORY_DAYS] = HISTORY_CHOICES[self._history]
             return await self.async_step_backup()
         return self.async_show_form(
             step_id="history",
             data_schema=vol.Schema({
-                vol.Required("history", default="30"): vol.In(list(HISTORY_CHOICES)),
+                vol.Optional("history", default=self._history): vol.In(list(HISTORY_CHOICES)),
+                BACK: bool,
             }),
         )
 
-    # 6. encrypted backup check
+    # 7. encrypted backup check
     async def async_step_backup(self, user_input=None) -> ConfigFlowResult:
         status = _backup_password_set(self.hass)
+        errors = {}
         if user_input is not None:
+            if user_input.get("back"):
+                return await self.async_step_history()
             if status is False and not user_input.get("understood"):
-                return self.async_show_form(step_id="backup", errors={"base": "backup_not_encrypted"},
-                                            data_schema=self._backup_schema(status),
-                                            description_placeholders={"status": self._status_text(status)})
-            return self.async_create_entry(title="Personal Health Tracker", data=self._data)
+                errors["base"] = "backup_not_encrypted"
+            else:
+                return self.async_create_entry(title="Personal Health Tracker", data=self._data)
+        schema = {BACK: bool}
+        if status is not True:
+            schema = {vol.Optional("understood", default=False): bool, BACK: bool}
         return self.async_show_form(
             step_id="backup",
-            data_schema=self._backup_schema(status),
+            data_schema=vol.Schema(schema),
             description_placeholders={"status": self._status_text(status)},
+            errors=errors,
         )
-
-    @staticmethod
-    def _backup_schema(status):
-        if status is True:
-            return vol.Schema({})
-        return vol.Schema({vol.Required("understood", default=False): bool})
 
     @staticmethod
     def _status_text(status) -> str:
