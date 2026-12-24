@@ -8,7 +8,7 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_PEOPLE, DOMAIN
+from .const import CONF_EXCLUDED, CONF_PEOPLE, DOMAIN
 from .selection import MAX_AGE, Reading, best_readings
 from .snapshot import phones
 
@@ -36,7 +36,7 @@ class Hub:
         }
         for person in self.people:
             order = [reports[d] for d in person["devices"] if d in reports]
-            self.readings[person["name"]] = best_readings(order, states, now=now)
+            self.readings[person["name"]] = best_readings(order, states, now=now, excluded=set(self.entry.data.get(CONF_EXCLUDED, [])))
             self._update_issue(person["name"], bool(self.readings[person["name"]]))
         self.last_refresh = now
         async_dispatcher_send(self.hass, signal(self.entry.entry_id))

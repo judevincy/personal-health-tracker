@@ -71,3 +71,14 @@ def test_data_older_than_48_hours_is_skipped_and_next_phone_used():
     assert best_readings([by["SE"], by["S24"]], fresh, now=now)["heart_rate"].value == 70
     only_old = {k: (*v[:2], now - timedelta(hours=49)) for k, v in states.items()}
     assert "heart_rate" not in best_readings([by["SE"], by["S24"]], only_old, now=now)
+
+
+def test_excluded_sensor_is_ignored_and_next_device_used():
+    reports, states = _phones({
+        "se": ("SE", "Apple", [("health_heart_rate", "70", "bpm")]),
+        "s24": ("S24", "samsung", [("health_connect_heart_rate", "67", "bpm")]),
+    })
+    by = {r.name: r for r in reports}
+    se_entity = by["SE"].sensors[0].entity_id
+    got = best_readings([by["SE"], by["S24"]], states, excluded={se_entity})
+    assert got["heart_rate"].value == 67

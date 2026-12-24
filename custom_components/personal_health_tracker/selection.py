@@ -41,6 +41,7 @@ def best_readings(
     states: Mapping[str, tuple],
     now: datetime | None = None,
     max_age: timedelta = MAX_AGE,
+    excluded: frozenset | set = frozenset(),
 ) -> dict[str, Reading]:
     """``states`` maps entity_id to (state, unit) or (state, unit, last_reported).
 
@@ -50,7 +51,7 @@ def best_readings(
     for report in devices_in_order:
         for sensor in report.sensors:
             key = sensor.metric.key
-            if key in chosen or sensor.status != HAS_DATA:
+            if key in chosen or sensor.status != HAS_DATA or sensor.entity_id in excluded:
                 continue
             raw, unit, *rest = states[sensor.entity_id]
             if now is not None and rest and rest[0] is not None and now - rest[0] > max_age:

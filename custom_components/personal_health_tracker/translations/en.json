@@ -35,6 +35,14 @@
           "back": "Go back to the previous page (then press Submit)"
         }
       },
+      "sensors": {
+        "title": "Choose sensors",
+        "description": "![](/personal_health_tracker/img/devices.svg)\n\nTick the sensors to use. Unticked ones are ignored. A sensor with no data yet stays hidden until it has a live value.",
+        "data": {
+          "use": "Sensors to use",
+          "back": "Go back to the previous page (then press Submit)"
+        }
+      },
       "people": {
         "title": "Person and phones",
         "description": "![](/personal_health_tracker/img/people.svg)\n\nTick only the phones this person actively uses. Order = trust: the first phone with a value wins. Readings older than 48 hours are ignored as stale.",

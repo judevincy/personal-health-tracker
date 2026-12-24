@@ -14,7 +14,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import selector
 
 from .const import (
-    CONF_CONSENT, CONF_HISTORY_DAYS, CONF_MIRROR, CONF_NOTICE_ACCEPTED, CONF_PEOPLE,
+    CONF_CONSENT, CONF_EXCLUDED, CONF_HISTORY_DAYS, CONF_MIRROR, CONF_NOTICE_ACCEPTED, CONF_PEOPLE,
     DOMAIN, HISTORY_CHOICES, MEDICAL_NOTICE,
 )
 from .discovery import DISABLED, HAS_DATA
@@ -65,6 +65,7 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
         self._data = {**entry.data}
         self._data.pop(CONF_PEOPLE, None)          # people are asked again
         self._mirror = bool(entry.data.get(CONF_MIRROR, False))
+        self._data[CONF_EXCLUDED] = list(entry.data.get(CONF_EXCLUDED, []))
         self._selected = sorted({d for p in entry.data.get(CONF_PEOPLE, []) for d in p["devices"]})
         return await self.async_step_devices()
 
@@ -145,7 +146,7 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
                             reg.async_update_entity(s.entity_id, disabled_by=None)
             if user_input.get("recheck"):
                 return await self.async_step_discover()
-            return await self.async_step_people()
+            return await self.async_step_sensors()
         return self.async_show_form(
             step_id="discover",
             data_schema=vol.Schema({
@@ -156,13 +157,42 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders={"found": "\n".join(lines) or "No devices chosen."},
         )
 
+    # choose which individual sensors to use (the rest are ignored)
+    async def async_step_sensors(self, user_input=None) -> ConfigFlowResult:
+        from .metrics import BY_KEY  # noqa: F401  (labels come from the metric on each sensor)
+
+        found = {s.entity_id: (s, r) for r in self._chosen() for s in r.sensors if s.status != DISABLED}
+        previous = set(self._data.get(CONF_EXCLUDED, []))
+        if user_input is not None:
+            if user_input.get("back"):
+                return await self.async_step_discover()
+            use = set(user_input.get("use", []))
+            self._data[CONF_EXCLUDED] = sorted(e for e in found if e not in use)
+            return await self.async_step_people()
+        options = [
+            selector.SelectOptionDict(
+                value=eid,
+                label=f"{s.metric.label} - {r.name}" + ("" if s.status == HAS_DATA else " (no data yet)"),
+            )
+            for eid, (s, r) in sorted(found.items(), key=lambda kv: (kv[1][0].metric.label, kv[1][1].name))
+        ]
+        return self.async_show_form(
+            step_id="sensors",
+            data_schema=vol.Schema({
+                vol.Optional("use", default=[e for e in found if e not in previous]): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=options, multiple=True)
+                ),
+                BACK: bool,
+            }),
+        )
+
     # people and device order (several people allowed)
     async def async_step_people(self, user_input=None) -> ConfigFlowResult:
         errors = {}
         if user_input is not None:
             if user_input.get("back"):
                 self._data.pop(CONF_PEOPLE, None)
-                return await self.async_step_discover()
+                return await self.async_step_sensors()
             if not user_input.get("name", "").strip():
                 errors["name"] = "name_required"
             elif not user_input.get("devices"):
