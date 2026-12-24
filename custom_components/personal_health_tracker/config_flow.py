@@ -9,7 +9,7 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import SOURCE_RECONFIGURE, ConfigFlow, ConfigFlowResult
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import selector
 
@@ -58,6 +58,14 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
         await async_ensure_static(self.hass)   # so the page illustrations load
         return await self.async_step_notice()
 
+    # Change people, devices and history later, without removing the integration
+    async def async_step_reconfigure(self, user_input=None) -> ConfigFlowResult:
+        entry = self._get_reconfigure_entry()
+        self._data = {**entry.data}
+        self._data.pop(CONF_PEOPLE, None)          # people are asked again
+        self._selected = sorted({d for p in entry.data.get(CONF_PEOPLE, []) for d in p["devices"]})
+        return await self.async_step_devices()
+
     # 1. medical notice
     async def async_step_notice(self, user_input=None) -> ConfigFlowResult:
         errors = {}
@@ -102,7 +110,7 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_devices(self, user_input=None) -> ConfigFlowResult:
         errors = {}
         if user_input is not None:
-            if user_input.get("back"):
+            if user_input.get("back") and self.source != SOURCE_RECONFIGURE:
                 return await self.async_step_consent()
             if user_input.get("devices"):
                 self._selected = list(user_input["devices"])
@@ -204,6 +212,8 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
                 return await self.async_step_history()
             if status is False and not user_input.get("understood"):
                 errors["base"] = "backup_not_encrypted"
+            elif self.source == SOURCE_RECONFIGURE:
+                return self.async_update_reload_and_abort(self._get_reconfigure_entry(), data=self._data)
             else:
                 return self.async_create_entry(title="Personal Health Tracker", data=self._data)
         schema = {BACK: bool}

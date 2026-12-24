@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 
 from .const import DOMAIN
 
-PLATFORMS = ["sensor"]
+PLATFORMS = ["sensor", "binary_sensor", "button"]
 
 
 async def async_ensure_static(hass: HomeAssistant) -> None:
@@ -41,9 +41,15 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    hass.data.setdefault(DOMAIN, {})
+    from homeassistant.helpers.event import async_track_time_interval
+
+    from .hub import REFRESH, Hub
+
     await async_ensure_static(hass)
+    entry.runtime_data = hub = Hub(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    hub.refresh()
+    entry.async_on_unload(async_track_time_interval(hass, hub.refresh, REFRESH))
     entry.async_on_unload(entry.add_update_listener(_reload))
     return True
 
@@ -53,4 +59,7 @@ async def _reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if ok:
+        entry.runtime_data.clear_issues()
+    return ok

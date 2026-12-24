@@ -71,7 +71,14 @@
     },
     "abort": {
       "consent_required": "Consent is needed to continue.",
-      "single_instance_allowed": "Already set up."
+      "single_instance_allowed": "Already set up.",
+      "reconfigure_successful": "Updated. The new people and devices are in use."
+    }
+  },
+  "issues": {
+    "no_fresh_data": {
+      "title": "No fresh health data for {person}",
+      "description": "None of the chosen phones for {person} has sent a health reading in the last {hours} hours. Open the Home Assistant app on the phone and check Health permissions (Apple Health or Health Connect) are still allowed."
     }
   }
 }

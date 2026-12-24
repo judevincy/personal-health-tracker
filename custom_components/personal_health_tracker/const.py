@@ -1,5 +1,6 @@
 """Constants for Personal Health Tracker."""
 DOMAIN = "personal_health_tracker"
+VERSION = "0.1.0"
 
 CONF_PEOPLE = "people"            # list of {"name", "devices": [device_id, ...]} in the person's order
 CONF_CONSENT = "consent"          # {"by": "...", "people": [names]} who agreed
