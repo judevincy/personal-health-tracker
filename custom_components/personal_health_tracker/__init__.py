@@ -18,6 +18,7 @@ async def async_ensure_static(hass: HomeAssistant) -> None:
     The setup pages need the illustrations before any config entry exists, so the config flow
     calls this too.
     """
+    import hashlib
     from pathlib import Path
 
     from homeassistant.components.frontend import add_extra_js_url
@@ -31,7 +32,11 @@ async def async_ensure_static(hass: HomeAssistant) -> None:
         StaticPathConfig("/personal_health_tracker/img", str(base / "img"), True),
         StaticPathConfig("/personal_health_tracker/card.js", str(base / "personal-health-card.js"), False),
     ])
-    add_extra_js_url(hass, "/personal_health_tracker/card.js")
+    # The query string changes whenever the card file changes, so browsers and proxies
+    # (Cloudflare caches .js for hours) fetch the new card instead of an old copy.
+    card = base / "personal-health-card.js"
+    version = await hass.async_add_executor_job(lambda: hashlib.md5(card.read_bytes()).hexdigest()[:8])
+    add_extra_js_url(hass, f"/personal_health_tracker/card.js?v={version}")
     store["static"] = True
 
 
