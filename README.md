@@ -24,13 +24,28 @@ Installed and running on Home Assistant 2026.12: setup flow, per-person Health s
 1. HACS > Custom repositories > add this repo (type: Integration), download, restart.
 2. On each phone, open the Home Assistant app, turn on the health sensors and allow access (iPhone: finish the Health Access sheet; Done stays grey until a data range is chosen. Android: allow Health Connect).
 3. Settings > Devices & services > Add integration. Steps: medical notice, consent, choose devices, discovery (can switch on disabled sensors), choose sensors (all, by group, or one by one), people and their phones, history, backup-encryption check.
-4. Add a card to any dashboard (Add card > Manual):
+4. Add a card to any dashboard: **Add card > Personal Health**.
+
+The card editor lets you pick the person, set or hide the title, and choose what is shown:
+
+- **Automatic** (default): everything with a live value.
+- **Customise what is shown:** add goal rings, whole sections or single items, move them up and down, or remove them. Put the same card on as many dashboards as you like, each with its own layout.
+
+The same in YAML:
 
 ```yaml
 type: custom:personal-health-card
 person: Alex          # the name you typed during setup
-hide: [height]        # optional: metrics not to show
+title: Morning check  # optional
+header: true          # optional: false hides the title and update time
+show:                 # optional: your own layout, in this order
+  - ring:active_energy
+  - heart_rate
+  - group:sleep
+  - steps
 ```
+
+Without `show`, you can still use `hide: [height]` to leave items out.
 
 To change people, phones or sensors later: the integration's menu > **Reconfigure**.
 

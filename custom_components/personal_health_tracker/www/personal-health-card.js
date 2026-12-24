@@ -50,9 +50,23 @@ const ago = (iso) => {
   return `Updated ${Math.floor(min / 60)} h ago`;
 };
 
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// The "Health summary" sensor of a person lists the best original sensor per metric.
+const summaries = (hass) => Object.keys(hass.states)
+  .filter((id) => id.startsWith("sensor.") && hass.states[id].attributes.sources &&
+    / Health summary$/.test(hass.states[id].attributes.friendly_name || ""))
+  .map((id) => ({ person: hass.states[id].attributes.friendly_name.replace(/ Health summary$/, ""), sources: hass.states[id].attributes.sources }));
+const sourcesFor = (hass, person) => (summaries(hass).find((p) => p.person === person) || {}).sources || {};
+
 class PersonalHealthCard extends HTMLElement {
+  static getConfigElement() { return document.createElement("personal-health-card-editor"); }
+  static getStubConfig(hass) {
+    const first = hass && summaries(hass)[0];
+    return { person: first ? first.person : "" };
+  }
   setConfig(config) {
-    if (!config.person) throw new Error("Set 'person' to the name used at install.");
+    if (config.show !== undefined && !Array.isArray(config.show)) throw new Error("'show' must be a list.");
     this._config = config;
     this._hist = {};      // entity_id -> [[time, value], ...]
     this._asked = {};     // entity_id -> when history was last requested
@@ -80,17 +94,15 @@ class PersonalHealthCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     const tiles = {};
-    // The "Health summary" sensor of this person lists the best original sensor per metric.
-    const sum = hass.states[Object.keys(hass.states).find((id) => id.startsWith("sensor.") &&
-      hass.states[id].attributes.sources && hass.states[id].attributes.friendly_name === `${this._config.person} Health summary`)];
-    const sources = (sum && sum.attributes.sources) || {};
-    const hide = this._config.hide || [];
+    const sources = sourcesFor(hass, this._config.person);
+    // "show" is the user's own layout; without it everything live is shown automatically.
+    const custom = this._config.show;
+    const hide = custom ? [] : this._config.hide || [];
     for (const [key, s] of Object.entries(sources)) {
       if (hide.includes(key)) continue;
       if (s.value === null || s.value === undefined || s.value === "") continue;   // hide, never guess
       (tiles[s.group] = tiles[s.group] || []).push({ key, entity: s.entity, label: s.label, value: s.value, unit: s.unit || "", device: s.device });
     }
-    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const fmt = (v) => (typeof v === "number" ? String(Math.round(v * 10) / 10) : v);
     // Sleep times arrive in minutes: show them as hours and minutes.
     const show = (g, t) => {
@@ -100,32 +112,73 @@ class PersonalHealthCard extends HTMLElement {
       }
       return `${esc(fmt(t.value))} <span class="u">${esc(t.unit)}</span>`;
     };
-    // Rings need both the value and its goal; those tiles are then not repeated below.
     const byKey = {};
     Object.values(tiles).flat().forEach((t) => { byKey[t.key] = t; });
-    const rings = [];
-    for (const [v, g, title, colour] of RINGS) {
-      if (!byKey[v] || !byKey[g] || !(Number(byKey[g].value) > 0)) continue;
-      rings.push(`<div class="ring" data-entity="${esc(byKey[v].entity)}">${ring(Number(byKey[v].value), Number(byKey[g].value), title, colour, esc(byKey[v].unit))}</div>`);
-      for (const group of Object.keys(tiles)) tiles[group] = tiles[group].filter((t) => t.key !== v && t.key !== g);
+    const groupOf = {};
+    for (const [g, list] of Object.entries(tiles)) list.forEach((t) => { groupOf[t.key] = g; });
+    // Rings need both the value and its goal; without both there is no ring.
+    const ringFor = ([v, g, title, colour]) => (!byKey[v] || !byKey[g] || !(Number(byKey[g].value) > 0)) ? "" :
+      `<div class="ring" data-entity="${esc(byKey[v].entity)}">${ring(Number(byKey[v].value), Number(byKey[g].value), title, colour, esc(byKey[v].unit))}</div>`;
+    const tile = (t, many) => `
+        <div class="tile" data-entity="${esc(t.entity)}"${many ? ` title="${esc(t.device)}"` : ""}><div class="l">${esc(t.label)}</div>
+        <div class="v">${show(groupOf[t.key], t)}</div>${TRENDS[t.key] ? spark(this._hist[t.entity]) : ""}
+        ${many ? `<div class="d">${esc(t.device)}</div>` : ""}</div>`;
+    const section = (g, title, list) => {
+      const devices = [...new Set(list.map((t) => t.device))];
+      return `<div class="group g-${g}">
+      <h3 class="gh">${icon(g)}<span>${title}</span>${devices.length === 1 ? `<small>${esc(devices[0])}</small>` : ""}</h3>
+      <div class="grid">${list.map((t) => tile(t, devices.length > 1)).join("")}</div></div>`;
+    };
+    const cols = (html) => `<div class="cols">${html}</div>`;
+    const ringRow = (html) => `<div class="rings">${html}</div>`;
+    let body = "";
+    if (custom) {
+      // Draw the blocks in the user's order. Neighbouring rings share a row, neighbouring
+      // single items share a grid.
+      let kind = null, run = "", blocks = "";
+      const flushRun = () => {
+        if (kind === "ring") { if (blocks) { body += cols(blocks); blocks = ""; } body += ringRow(run); }
+        if (kind === "metric") blocks += `<div class="group single"><div class="grid">${run}</div></div>`;
+        kind = null; run = "";
+      };
+      const add = (k, html) => {
+        if (!html) return;               // no live value: left out, never guessed
+        if (kind !== k) flushRun();
+        kind = k; run += html;
+      };
+      for (const item of custom) {
+        const [type, name] = String(item).split(":");
+        if (type === "rings") add("ring", RINGS.map(ringFor).join(""));
+        else if (type === "ring") add("ring", RINGS.filter((r) => r[0] === name).map(ringFor).join(""));
+        else if (type === "group") {
+          const title = (GROUPS.find(([g]) => g === name) || [])[1];
+          if (tiles[name]) { flushRun(); blocks += section(name, title, tiles[name]); }
+        } else if (byKey[type]) add("metric", tile(byKey[type], false));
+      }
+      flushRun();
+      if (blocks) body += cols(blocks);
+    } else {
+      const rings = RINGS.map(ringFor).join("");
+      // Values already shown as rings are not repeated as tiles.
+      const used = new Set(RINGS.filter(ringFor).flatMap(([v, g]) => [v, g]));
+      const sections = GROUPS.map(([g, title]) => {
+        const list = (tiles[g] || []).filter((t) => !used.has(t.key));
+        return list.length ? section(g, title, list) : "";
+      }).join("");
+      body = (rings ? ringRow(rings) : "") + (sections ? cols(sections) : "");
     }
-    for (const group of Object.keys(tiles)) if (!tiles[group].length) delete tiles[group];
     const last = Object.keys(hass.states).find((id) => id.startsWith("sensor.") &&
       hass.states[id].attributes.friendly_name === `${this._config.person} Last data received`);
     const updated = last ? ago(hass.states[last].state) : "";
-    const sections = GROUPS.filter(([g]) => tiles[g]).map(([g, title]) => {
-      const devices = [...new Set(tiles[g].map((t) => t.device))];
-      return `<div class="group g-${g}">
-      <h3 class="gh">${icon(g)}<span>${title}</span>${devices.length === 1 ? `<small>${esc(devices[0])}</small>` : ""}</h3>
-      <div class="grid">${tiles[g].map((t) => `
-        <div class="tile" data-entity="${esc(t.entity)}"${devices.length > 1 ? ` title="${esc(t.device)}"` : ""}><div class="l">${esc(t.label)}</div>
-        <div class="v">${show(g, t)}</div>${TRENDS[t.key] ? spark(this._hist[t.entity]) : ""}
-        ${devices.length > 1 ? `<div class="d">${esc(t.device)}</div>` : ""}</div>`).join("")}</div></div>`;
-    }).join("");
+    const title = this._config.title || this._config.person || "Health";
+    const header = this._config.header === false ? "" : `<header><h2>${esc(title)}</h2><small>${esc(updated)}</small></header>`;
+    const empty = !this._config.person ? "Choose a person in the card editor."
+      : custom && Object.keys(byKey).length ? "Nothing chosen has a live value yet. Add items in the card editor."
+      : "No live health data yet. Check phone permissions.";
     // Redraw only when something on this card changed, so animations do not restart every
     // time any other entity in Home Assistant updates.
     for (const t of Object.values(byKey)) if (TRENDS[t.key]) this._loadHistory(t.entity, TRENDS[t.key]);
-    const sig = JSON.stringify([this._config, sections, rings, updated]);
+    const sig = JSON.stringify([this._config, body, header]);
     if (sig === this._sig) return;
     const first = this._sig === undefined || this._sig === null || !this._shown;
     this._shown = true;
@@ -141,7 +194,7 @@ class PersonalHealthCard extends HTMLElement {
         .gh svg{width:22px;height:22px} .gh small{margin-left:auto;font-size:10px;font-weight:400;opacity:.5}
         .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
         .tile{border-radius:10px;padding:5px 8px;background:var(--secondary-background-color)}
-        .l{font-size:11px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .l{font-size:11px;opacity:.7;line-height:1.3}
         .v{font-size:17px;font-weight:600;line-height:1.3}.u{font-size:11px;font-weight:400;opacity:.7}
         .d{font-size:10px;opacity:.5}
         .first .group{animation:rise .5s ease both}
@@ -158,9 +211,8 @@ class PersonalHealthCard extends HTMLElement {
         .tile{cursor:pointer;transition:transform .15s}.tile:hover{transform:translateY(-2px)}
         @media (prefers-reduced-motion: reduce){.group,svg,.arc,.tile{animation:none!important;transition:none!important}}
       </style>
-      <div class="wrap${first ? " first" : ""}"><header><h2>${esc(this._config.person)}</h2><small>${esc(updated)}</small></header>
-      ${rings.length ? `<div class="rings">${rings.join("")}</div>` : ""}
-      ${sections ? `<div class="cols">${sections}</div>` : rings.length ? "" : "No live health data yet. Check phone permissions."}</div></ha-card>`;
+      <div class="wrap${first ? " first" : ""}">${header}
+      ${body || esc(empty)}</div></ha-card>`;
     // Tap a tile or ring to open the history of the original sensor.
     this.querySelectorAll("[data-entity]").forEach((el) => el.addEventListener("click", () => {
       this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: el.dataset.entity } }));
@@ -168,5 +220,97 @@ class PersonalHealthCard extends HTMLElement {
   }
 }
 customElements.define("personal-health-card", PersonalHealthCard);
+
+// Visual editor: pick a person, then add, reorder and remove what the card shows.
+class PersonalHealthCardEditor extends HTMLElement {
+  setConfig(config) { this._config = { ...config }; this._draw(); }
+  set hass(hass) { this._hass = hass; this._draw(); }
+  _change(patch) {
+    const config = { ...this._config, ...patch };
+    for (const [k, v] of Object.entries(config)) if (v === undefined) delete config[k];
+    this._config = config;
+    this.dispatchEvent(new CustomEvent("config-changed", { bubbles: true, composed: true, detail: { config } }));
+    this._draw();
+  }
+  _name(item, sources) {
+    const [type, key] = String(item).split(":");
+    if (type === "rings") return "All goal rings";
+    if (type === "ring") return `${(RINGS.find((r) => r[0] === key) || [])[2] || key} ring`;
+    if (type === "group") return `${(GROUPS.find(([g]) => g === key) || [])[1] || key} section`;
+    return (sources[type] && sources[type].label) || type;
+  }
+  _live(item, sources) {
+    const has = (k) => sources[k] && ![null, undefined, ""].includes(sources[k].value);
+    const [type, key] = String(item).split(":");
+    if (type === "rings") return RINGS.some(([v, g]) => has(v) && has(g));
+    if (type === "ring") return RINGS.some(([v, g]) => v === key && has(v) && has(g));
+    if (type === "group") return Object.keys(sources).some((k) => sources[k].group === key && has(k));
+    return has(type);
+  }
+  // What the card shows on its own, used as the starting point for customising.
+  _defaults(sources) {
+    const rings = RINGS.filter(([v]) => this._live(`ring:${v}`, sources));
+    return [...rings.map(([v]) => `ring:${v}`),
+      ...GROUPS.map(([g]) => `group:${g}`).filter((i) => this._live(i, sources))];
+  }
+  _draw() {
+    if (!this._hass || !this._config) return;
+    const c = this._config;
+    const people = summaries(this._hass).map((p) => p.person);
+    if (c.person && !people.includes(c.person)) people.push(c.person);
+    const sources = sourcesFor(this._hass, c.person);
+    const items = c.show;
+    const taken = new Set(items || []);
+    const options = (list) => list.filter((i) => !taken.has(i) && this._live(i, sources))
+      .map((i) => `<option value="${esc(i)}">${esc(this._name(i, sources))}</option>`).join("");
+    const group = (label, html) => (html ? `<optgroup label="${esc(label)}">${html}</optgroup>` : "");
+    const add = group("Goal rings", options(["rings", ...RINGS.map(([v]) => `ring:${v}`)])) +
+      group("Whole sections", options(GROUPS.map(([g]) => `group:${g}`))) +
+      GROUPS.map(([g, title]) => group(`${title} items`, options(Object.keys(sources).filter((k) => sources[k].group === g)))).join("");
+    const sig = JSON.stringify([c, people, add, (items || []).map((i) => this._live(i, sources))]);
+    if (sig === this._sig) return;       // keeps open menus and typing from being reset
+    this._sig = sig;
+    this.innerHTML = `<style>
+        .ed{display:flex;flex-direction:column;gap:12px;font-size:14px}
+        .ed label{display:flex;flex-direction:column;gap:4px;font-weight:500}
+        .ed label.chk{flex-direction:row;align-items:center;gap:8px}
+        .ed select,.ed input[type=text],.ed button{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--divider-color,#ccc);background:var(--card-background-color,#fff);color:var(--primary-text-color,#111)}
+        .ed button{cursor:pointer}.ed button:disabled{opacity:.3;cursor:default}
+        .ed ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+        .ed li{display:flex;align-items:center;gap:6px}.ed li span{flex:1}.ed small{opacity:.6}
+      </style>
+      <div class="ed">
+        <label>Person<select data-f="person">${c.person ? "" : '<option value="">Choose a person</option>'}${people.map((p) => `<option value="${esc(p)}"${p === c.person ? " selected" : ""}>${esc(p)}</option>`).join("")}</select></label>
+        <label>Card title<input type="text" data-f="title" value="${esc(c.title || "")}" placeholder="${esc(c.person || "")}"></label>
+        <label class="chk"><input type="checkbox" data-f="header"${c.header === false ? "" : " checked"}>Show title and update time</label>
+        ${!items ? `<div>Showing everything that has live data.</div><button type="button" data-a="custom">Customise what is shown</button>` : `
+        <ol>${items.map((i, n) => `<li><span>${esc(this._name(i, sources))}${this._live(i, sources) ? "" : " <small>(no live data now)</small>"}</span>
+          <button type="button" data-a="up" data-n="${n}" title="Move up"${n === 0 ? " disabled" : ""}>↑</button>
+          <button type="button" data-a="down" data-n="${n}" title="Move down"${n === items.length - 1 ? " disabled" : ""}>↓</button>
+          <button type="button" data-a="remove" data-n="${n}" title="Remove">✕</button></li>`).join("")}</ol>
+        <label>Add to card<select data-f="add"><option value="">Choose what to add</option>${add}</select></label>
+        <button type="button" data-a="clear">Remove everything</button>
+        <button type="button" data-a="auto">Back to automatic</button>`}
+      </div>`;
+    this.querySelectorAll("[data-f]").forEach((el) => el.addEventListener("change", () => {
+      const f = el.dataset.f;
+      if (f === "person") this._change({ person: el.value });
+      if (f === "title") this._change({ title: el.value.trim() || undefined });
+      if (f === "header") this._change({ header: el.checked ? undefined : false });
+      if (f === "add" && el.value) this._change({ show: [...(this._config.show || []), el.value] });
+    }));
+    this.querySelectorAll("[data-a]").forEach((el) => el.addEventListener("click", () => {
+      const a = el.dataset.a, n = Number(el.dataset.n);
+      if (a === "custom") return this._change({ show: this._defaults(sources), hide: undefined });
+      if (a === "auto") return this._change({ show: undefined });
+      if (a === "clear") return this._change({ show: [] });
+      const show = [...this._config.show];
+      if (a === "remove") show.splice(n, 1);
+      else { const m = a === "up" ? n - 1 : n + 1; [show[n], show[m]] = [show[m], show[n]]; }
+      return this._change({ show });
+    }));
+  }
+}
+customElements.define("personal-health-card-editor", PersonalHealthCardEditor);
 window.customCards = window.customCards || [];
-window.customCards.push({ type: "personal-health-card", name: "Personal Health", description: "Live health readings, unavailable ones hidden" });
+window.customCards.push({ type: "personal-health-card", name: "Personal Health", description: "Live health readings: choose what to show and in what order", preview: true });
