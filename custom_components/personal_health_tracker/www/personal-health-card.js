@@ -29,19 +29,29 @@ class PersonalHealthCard extends HTMLElement {
     const sum = hass.states[Object.keys(hass.states).find((id) => id.startsWith("sensor.") &&
       hass.states[id].attributes.sources && hass.states[id].attributes.friendly_name === `${this._config.person} Health summary`)];
     const sources = (sum && sum.attributes.sources) || {};
-    for (const s of Object.values(sources)) {
+    const hide = this._config.hide || [];
+    for (const [key, s] of Object.entries(sources)) {
+      if (hide.includes(key)) continue;
       if (s.value === null || s.value === undefined || s.value === "") continue;   // hide, never guess
       (tiles[s.group] = tiles[s.group] || []).push({ label: s.label, value: s.value, unit: s.unit || "", device: s.device });
     }
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const fmt = (v) => (typeof v === "number" ? String(Math.round(v * 10) / 10) : v);
+    // Sleep times arrive in minutes: show them as hours and minutes.
+    const show = (g, t) => {
+      if (g === "sleep" && t.unit === "min" && Number(t.value) >= 60) {
+        const m = Math.round(Number(t.value));
+        return `${Math.floor(m / 60)} <span class="u">h</span> ${m % 60} <span class="u">min</span>`;
+      }
+      return `${esc(fmt(t.value))} <span class="u">${esc(t.unit)}</span>`;
+    };
     const sections = GROUPS.filter(([g]) => tiles[g]).map(([g, title]) => {
       const devices = [...new Set(tiles[g].map((t) => t.device))];
       return `<div class="group">
       <h3 class="gh">${icon(g)}<span>${title}</span>${devices.length === 1 ? `<small>${esc(devices[0])}</small>` : ""}</h3>
       <div class="grid">${tiles[g].map((t) => `
         <div class="tile"${devices.length > 1 ? ` title="${esc(t.device)}"` : ""}><div class="l">${esc(t.label)}</div>
-        <div class="v">${esc(fmt(t.value))} <span class="u">${esc(t.unit)}</span></div>
+        <div class="v">${show(g, t)}</div>
         ${devices.length > 1 ? `<div class="d">${esc(t.device)}</div>` : ""}</div>`).join("")}</div></div>`;
     }).join("");
     // Groups flow into as many columns as the card is wide, so the card stays short.
