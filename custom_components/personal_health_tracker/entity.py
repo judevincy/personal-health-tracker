@@ -1,6 +1,7 @@
 """Shared base for this integration's entities: one device per person."""
 from __future__ import annotations
 
+from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import Entity
@@ -35,5 +36,6 @@ class PersonEntity(Entity):
             async_dispatcher_connect(self.hass, signal(self.hub.entry.entry_id), self._handle_update)
         )
 
+    @callback
     def _handle_update(self) -> None:
         self.async_write_ha_state()

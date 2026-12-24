@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
@@ -27,6 +27,7 @@ class Hub:
         self.readings: dict[str, dict[str, Reading]] = {p["name"]: {} for p in self.people}
         self.last_refresh = None
 
+    @callback
     def refresh(self, _now=None) -> None:
         reports = {r.device_id: r for r in phones(self.hass)}
         now = dt_util.utcnow()
