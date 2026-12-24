@@ -1,4 +1,4 @@
-"""Install flow: notice, consent, sensor discovery, permissions, history, backup check, people."""
+"""Install flow (the people step asks which phones are active): notice, consent, sensor discovery, permissions, history, backup check, people."""
 from __future__ import annotations
 
 from typing import Any
@@ -97,8 +97,9 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
     # people and device order
     async def async_step_people(self, user_input=None) -> ConfigFlowResult:
         reports = phones(self.hass)
-        options = [selector.SelectOptionDict(value=r.device_id, label=r.name) for r in reports]
+        options = [selector.SelectOptionDict(value=r.device_id, label=f"{r.name} ({r.count(HAS_DATA)} sensors with data)") for r in reports]
         if user_input is not None:
+            # only phones the user says are active are kept
             self._data[CONF_PEOPLE] = [
                 {"name": user_input["name"], "devices": user_input["devices"]}
             ]

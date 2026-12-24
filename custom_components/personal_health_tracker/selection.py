@@ -8,10 +8,14 @@ Rules (decided with the user):
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from typing import Mapping, Sequence
 
 from .discovery import HAS_DATA, DeviceReport
 from .units import convert
+
+
+MAX_AGE = timedelta(hours=48)  # older than this is treated as stale and not used
 
 
 @dataclass(frozen=True)
@@ -33,16 +37,23 @@ def _number(state: str) -> float | None:
 
 def best_readings(
     devices_in_order: Sequence[DeviceReport],
-    states: Mapping[str, tuple[str, str | None]],
+    states: Mapping[str, tuple],
+    now: datetime | None = None,
+    max_age: timedelta = MAX_AGE,
 ) -> dict[str, Reading]:
-    """``states`` maps entity_id to (state, unit_of_measurement)."""
+    """``states`` maps entity_id to (state, unit) or (state, unit, last_reported).
+
+    When ``now`` is given, a value whose last_reported is older than ``max_age`` is skipped as stale.
+    """
     chosen: dict[str, Reading] = {}
     for report in devices_in_order:
         for sensor in report.sensors:
             key = sensor.metric.key
             if key in chosen or sensor.status != HAS_DATA:
                 continue
-            raw, unit = states[sensor.entity_id]
+            raw, unit, *rest = states[sensor.entity_id]
+            if now is not None and rest and rest[0] is not None and now - rest[0] > max_age:
+                continue
             number = _number(raw)
             if number is None:
                 value, out_unit = raw, unit or sensor.metric.unit

@@ -55,3 +55,19 @@ def test_android_weight_in_grams_becomes_kilograms():
 
 def test_unknown_unit_is_left_alone_not_guessed():
     assert convert(5.0, "stone", "kg") == (5.0, "stone")
+
+
+def test_data_older_than_48_hours_is_skipped_and_next_phone_used():
+    from datetime import datetime, timedelta, timezone
+    now = datetime(2026, 12, 24, 12, tzinfo=timezone.utc)
+    reports, states = _phones({
+        "se": ("SE", "Apple", [("health_heart_rate", "70", "bpm")]),
+        "s24": ("S24", "samsung", [("health_connect_heart_rate", "67", "bpm")]),
+    })
+    states = {k: (*v, now - timedelta(hours=49) if k.startswith("sensor.se_") else now) for k, v in states.items()}
+    by = {r.name: r for r in reports}
+    assert best_readings([by["SE"], by["S24"]], states, now=now)["heart_rate"].value == 67
+    fresh = {k: (*v[:2], now - timedelta(hours=47)) for k, v in states.items()}
+    assert best_readings([by["SE"], by["S24"]], fresh, now=now)["heart_rate"].value == 70
+    only_old = {k: (*v[:2], now - timedelta(hours=49)) for k, v in states.items()}
+    assert "heart_rate" not in best_readings([by["SE"], by["S24"]], only_old, now=now)

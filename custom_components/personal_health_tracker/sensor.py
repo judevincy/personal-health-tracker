@@ -8,7 +8,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_time_interval
-from homeassistant.util import slugify
+from homeassistant.util import dt as dt_util, slugify
 
 from .const import CONF_PEOPLE, DOMAIN
 from .metrics import BY_KEY
@@ -26,13 +26,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, add: AddEnt
     def refresh(_now=None) -> None:
         reports = {r.device_id: r for r in phones(hass)}
         states = {
-            s.entity_id: (s.state, s.attributes.get("unit_of_measurement"))
+            s.entity_id: (s.state, s.attributes.get("unit_of_measurement"), s.last_reported)
             for s in hass.states.async_all("sensor")
         }
         new = []
         for person in people:
             order = [reports[d] for d in person["devices"] if d in reports]
-            readings = best_readings(order, states)
+            readings = best_readings(order, states, now=dt_util.utcnow())
             for key, reading in readings.items():
                 sensor = known.get((person["name"], key))
                 if sensor is None:
