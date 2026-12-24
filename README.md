@@ -6,8 +6,14 @@ Shows the health data your phones already send to Home Assistant (Apple Health o
 
 **Not a medical device.** No diagnosis or advice. Alerts are reminders only.
 
-## Status: first version, not yet run in a live Home Assistant
-Offline tests cover sensor discovery, per-person selection, 48-hour freshness, unit conversion, widget text and alert rules. The install flow, sensors and card are written but untested inside Home Assistant.
+## Status: early version (0.1.0)
+Installed and running on Home Assistant 2026.12: setup flow, per-person Health summary and the card. Seen with real data from an iPhone (with Apple Watch) and an Android phone. Not every metric or phone model has been tried. Logic tests are in `checks/`.
+
+## What you get
+- One device per person with **Health summary** (the live metrics and which original sensor each comes from), **Fresh data**, **Last data received** and **Refresh now**.
+- A dashboard card: grouped tiles, sleep shown in hours and minutes, gentle animations (off if your system asks for reduced motion).
+- Nothing is preset: you choose the people, phones and sensors during setup. Your dashboards are not touched.
+- Optional copy sensor per metric (off by default; the original sensors are used).
 
 ## How it decides what to show
 - Sensors are found by registry unique id (`health_<name>` iPhone, `health_connect_<name>` Android), not entity id.
@@ -15,13 +21,28 @@ Offline tests cover sensor discovery, per-person selection, 48-hour freshness, u
 - Per metric, the first phone in the person's order with fresh data wins. Values are never added across phones.
 
 ## Install
-1. HACS > Custom repositories > add this repo (Integration), install, restart.
-2. Before setup, on each phone open the HA app and allow all health access (iPhone: finish the Health Access sheet; Done stays grey until a data range is chosen. Android: allow Health Connect).
-3. Settings > Devices & services > Add integration. Steps: medical notice, consent, choose which devices to track (nothing is touched on the others), sensor discovery for those devices (offers to switch on disabled sensors), people and their phones (add as many as needed), history, backup-encryption check.
-4. Dashboard card: `type: custom:personal-health-card` with `person: <name>`.
+1. HACS > Custom repositories > add this repo (type: Integration), download, restart.
+2. On each phone, open the Home Assistant app, turn on the health sensors and allow access (iPhone: finish the Health Access sheet; Done stays grey until a data range is chosen. Android: allow Health Connect).
+3. Settings > Devices & services > Add integration. Steps: medical notice, consent, choose devices, discovery (can switch on disabled sensors), choose sensors (all, by group, or one by one), people and their phones, history, backup-encryption check.
+4. Add a card to any dashboard (Add card > Manual):
+
+```yaml
+type: custom:personal-health-card
+person: Alex          # the name you typed during setup
+hide: [height]        # optional: metrics not to show
+```
+
+To change people, phones or sensors later: the integration's menu > **Reconfigure**.
+
+## How fresh is the data?
+The phone app decides when to send. iPhone: in the background when iOS allows, on location changes and when the app is opened. Android: every 15 minutes by default (adjustable in the app). The card updates by itself; it is not a live heart monitor.
+
+## Troubleshooting
+- **Card says no data:** check the phone's health permissions, and that the sensor was updated within 48 hours.
+- **Card looks old after an update:** restart Home Assistant and reload the page.
 
 ## Phone widgets
-This package cannot create widgets; the HA phone app does. `widgets.py` builds the Android Template text and checks the iPhone Sensors widget limit (3 to 20 sensors).
+This integration cannot create phone widgets; the Home Assistant phone app does.
 
 ## Not done yet
-Alert wiring into notifications, a widget-builder screen, history import, long-term statistics.
+Alerts and notifications, a widget builder screen, history import, long-term trends, screenshots.

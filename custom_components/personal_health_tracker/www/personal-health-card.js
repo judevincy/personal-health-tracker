@@ -47,13 +47,21 @@ class PersonalHealthCard extends HTMLElement {
     };
     const sections = GROUPS.filter(([g]) => tiles[g]).map(([g, title]) => {
       const devices = [...new Set(tiles[g].map((t) => t.device))];
-      return `<div class="group">
+      return `<div class="group g-${g}">
       <h3 class="gh">${icon(g)}<span>${title}</span>${devices.length === 1 ? `<small>${esc(devices[0])}</small>` : ""}</h3>
       <div class="grid">${tiles[g].map((t) => `
         <div class="tile"${devices.length > 1 ? ` title="${esc(t.device)}"` : ""}><div class="l">${esc(t.label)}</div>
         <div class="v">${show(g, t)}</div>
         ${devices.length > 1 ? `<div class="d">${esc(t.device)}</div>` : ""}</div>`).join("")}</div></div>`;
     }).join("");
+    // Redraw only when something on this card changed, so animations do not restart every
+    // time any other entity in Home Assistant updates.
+    const sig = JSON.stringify([this._config, sections]);
+    if (sig === this._sig) return;
+    const first = !this._sig;
+    this._sig = sig;
+    const bpm = Number((Object.values(sources).find((s) => s.label === "Heart rate") || {}).value);
+    const beat = bpm > 30 && bpm < 220 ? (60 / bpm).toFixed(2) : "";
     // Groups flow into as many columns as the card is wide, so the card stays short.
     this.innerHTML = `<ha-card>
       <style>
@@ -66,8 +74,16 @@ class PersonalHealthCard extends HTMLElement {
         .l{font-size:11px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .v{font-size:17px;font-weight:600;line-height:1.3}.u{font-size:11px;font-weight:400;opacity:.7}
         .d{font-size:10px;opacity:.5}
+        .first .group{animation:rise .5s ease both}
+        .first .group:nth-child(2){animation-delay:.08s}.first .group:nth-child(3){animation-delay:.16s}
+        .first .group:nth-child(4){animation-delay:.24s}.first .group:nth-child(n+5){animation-delay:.32s}
+        @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+        ${beat ? `.g-heart svg{animation:beat ${beat}s ease-in-out infinite}` : ""}
+        @keyframes beat{0%,40%,100%{transform:scale(1)}15%{transform:scale(1.18)}28%{transform:scale(1.04)}}
+        .tile{transition:transform .15s}.tile:hover{transform:translateY(-2px)}
+        @media (prefers-reduced-motion: reduce){.group,svg,.tile{animation:none!important;transition:none!important}}
       </style>
-      <div class="wrap"><h2>${esc(this._config.person)}</h2>
+      <div class="wrap${first ? " first" : ""}"><h2>${esc(this._config.person)}</h2>
       ${sections ? `<div class="cols">${sections}</div>` : "No live health data yet. Check phone permissions."}</div></ha-card>`;
   }
 }

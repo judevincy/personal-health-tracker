@@ -1,8 +1,8 @@
 """Canonical health metrics and how each phone platform names them.
 
 Matching uses the entity registry ``unique_id``, never the entity id, because entity
-ids differ per phone (for example ``sensor.alex_iphonese_sof_iphone_abc123_heart_rate``
-versus ``sensor.s24_heart_rate``).
+ids differ per phone (for example ``sensor.alex_iphone_heart_rate``
+versus ``sensor.galaxy_heart_rate``).
 
 A mobile_app health unique_id looks like ``<device hash>_<suffix>``:
 
