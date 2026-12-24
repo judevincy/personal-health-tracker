@@ -1,0 +1,1654 @@
+{
+ "entities": [
+  {
+   "entity_id": "device_tracker.iphone_se",
+   "unique_id": "00000000-0000-0000-0000-000000000002",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.phone_floors_descended",
+   "unique_id": "HASHSE_pedometer_floors_descended",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.phone_floors_ascended",
+   "unique_id": "HASHSE_pedometer_floors_ascended",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.phone_activity",
+   "unique_id": "HASHSE_activity",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.phone_distance",
+   "unique_id": "HASHSE_pedometer_distance",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.phone_average_active_pace",
+   "unique_id": "HASHSE_pedometer_avg_active_pace",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.phone_steps",
+   "unique_id": "HASHSE_pedometer_steps",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.phone_bssid",
+   "unique_id": "HASHSE_connectivity_bssid",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.phone_location_permission",
+   "unique_id": "HASHSE_location-permission",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.phone_ssid",
+   "unique_id": "HASHSE_connectivity_ssid",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "binary_sensor.phone_focus",
+   "unique_id": "HASHSE_focus",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.phone_geocoded_location",
+   "unique_id": "HASHSE_geocoded_location",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.phone_battery_level",
+   "unique_id": "HASHSE_battery_level",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.phone_storage",
+   "unique_id": "HASHSE_storage",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.phone_audio_output",
+   "unique_id": "HASHSE_iphone-audio-output",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.phone_battery_state",
+   "unique_id": "HASHSE_battery_state",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.phone_connection_type",
+   "unique_id": "HASHSE_connectivity_connection_type",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.phone_sim_2",
+   "unique_id": "HASHSE_connectivity_sim_2",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.phone_sim_1",
+   "unique_id": "HASHSE_connectivity_sim_1",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.phone_last_update_trigger",
+   "unique_id": "HASHSE_last_update_trigger",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.phone_app_version",
+   "unique_id": "HASHSE_app-version",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.phone_watch_battery_level",
+   "unique_id": "HASHSE_watch-battery",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.phone_watch_battery_state",
+   "unique_id": "HASHSE_watch-battery-state",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "notify.iphone_se",
+   "unique_id": "00000000-0000-0000-0000-000000000002",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_pressure",
+   "unique_id": "HASHSE_pressure",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "binary_sensor.iphone_se_phone_kiosk_mode",
+   "unique_id": "HASHSE_kioskMode",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "binary_sensor.iphone_se_phone_kiosk_screensaver",
+   "unique_id": "HASHSE_kioskScreensaver",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_current_cadence",
+   "unique_id": "HASHSE_pedometer_current_cadence",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_current_pace",
+   "unique_id": "HASHSE_pedometer_current_pace",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_focus_name",
+   "unique_id": "HASHSE_focus_name",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_hinge_status",
+   "unique_id": "HASHSE_hinge_status",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_hinge_angle",
+   "unique_id": "HASHSE_hinge_angle",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_pose",
+   "unique_id": "HASHSE_device_pose",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_kiosk_brightness",
+   "unique_id": "HASHSE_kioskBrightness",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_kiosk_volume",
+   "unique_id": "HASHSE_kioskVolume",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_camera_stream",
+   "unique_id": "HASHSE_cameraStream",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "binary_sensor.iphone_se_phone_camera_motion",
+   "unique_id": "HASHSE_cameraMotion",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_walking_running_distance",
+   "unique_id": "HASHSE_health_distance_walking_running",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_health_steps",
+   "unique_id": "HASHSE_health_steps",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_flights_climbed",
+   "unique_id": "HASHSE_health_flights_climbed",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_active_energy",
+   "unique_id": "HASHSE_health_active_energy_burned",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_resting_energy",
+   "unique_id": "HASHSE_health_basal_energy_burned",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_move_goal",
+   "unique_id": "HASHSE_health_active_energy_burned_goal",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_exercise_time",
+   "unique_id": "HASHSE_health_apple_exercise_time",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_stand_hours",
+   "unique_id": "HASHSE_health_apple_stand_hours",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_vo2_max",
+   "unique_id": "HASHSE_health_vo2_max",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_stand_goal",
+   "unique_id": "HASHSE_health_apple_stand_hours_goal",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_exercise_goal",
+   "unique_id": "HASHSE_health_apple_exercise_time_goal",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_weight",
+   "unique_id": "HASHSE_health_body_mass",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_body_fat_percentage",
+   "unique_id": "HASHSE_health_body_fat_percentage",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_heart_rate",
+   "unique_id": "HASHSE_health_heart_rate",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_lean_body_mass",
+   "unique_id": "HASHSE_health_lean_body_mass",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_height",
+   "unique_id": "HASHSE_health_height",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_resting_heart_rate",
+   "unique_id": "HASHSE_health_resting_heart_rate",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_walking_heart_rate_average",
+   "unique_id": "HASHSE_health_walking_heart_rate_average",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_heart_rate_variability",
+   "unique_id": "HASHSE_health_heart_rate_variability",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_blood_pressure_systolic",
+   "unique_id": "HASHSE_health_blood_pressure_systolic",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_blood_pressure_diastolic",
+   "unique_id": "HASHSE_health_blood_pressure_diastolic",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_water",
+   "unique_id": "HASHSE_health_dietary_water",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_blood_oxygen",
+   "unique_id": "HASHSE_health_oxygen_saturation",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_in_bed",
+   "unique_id": "HASHSE_health_sleep_in_bed",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_sleep_duration",
+   "unique_id": "HASHSE_health_sleep_duration",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_respiratory_rate",
+   "unique_id": "HASHSE_health_respiratory_rate",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_awake",
+   "unique_id": "HASHSE_health_sleep_awake",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_core_sleep",
+   "unique_id": "HASHSE_health_sleep_core",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_deep_sleep",
+   "unique_id": "HASHSE_health_sleep_deep",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_rem_sleep",
+   "unique_id": "HASHSE_health_sleep_rem",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_body_temperature",
+   "unique_id": "HASHSE_health_body_temperature",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_basal_body_temperature",
+   "unique_id": "HASHSE_health_basal_body_temperature",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.iphone_se_phone_blood_glucose",
+   "unique_id": "HASHSE_health_blood_glucose",
+   "platform": "mobile_app",
+   "device_id": "device_SE",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "device_tracker.alex_s24",
+   "unique_id": "0000000000000001",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.sm_s928b_sleep_confidence",
+   "unique_id": "HASHS24_sleep_confidence",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_sleep_segment",
+   "unique_id": "HASHS24_sleep_segment",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "binary_sensor.sm_s928b_android_auto",
+   "unique_id": "HASHS24_android_auto",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_os_version",
+   "unique_id": "HASHS24_android_os_version",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_security_patch",
+   "unique_id": "HASHS24_android_os_security_patch",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_current_version",
+   "unique_id": "HASHS24_current_version",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_app_rx_gb",
+   "unique_id": "HASHS24_app_rx_gb",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_app_tx_gb",
+   "unique_id": "HASHS24_app_tx_gb",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_app_memory",
+   "unique_id": "HASHS24_app_memory",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "binary_sensor.sm_s928b_app_inactive",
+   "unique_id": "HASHS24_app_inactive",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_app_standby_bucket",
+   "unique_id": "HASHS24_app_standby_bucket",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_app_importance",
+   "unique_id": "HASHS24_app_importance",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "binary_sensor.sm_s928b_headphones",
+   "unique_id": "HASHS24_headphone_state",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "binary_sensor.sm_s928b_mic_muted",
+   "unique_id": "HASHS24_mic_muted",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "binary_sensor.sm_s928b_speakerphone",
+   "unique_id": "HASHS24_speakerphone_state",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_volume_level_alarm",
+   "unique_id": "HASHS24_volume_alarm",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_volume_level_call",
+   "unique_id": "HASHS24_volume_call",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_volume_level_music",
+   "unique_id": "HASHS24_volume_music",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_volume_level_ringer",
+   "unique_id": "HASHS24_volume_ring",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_volume_level_notification",
+   "unique_id": "HASHS24_volume_notification",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_volume_level_system",
+   "unique_id": "HASHS24_volume_system",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_volume_level_dtmf",
+   "unique_id": "HASHS24_volume_dtmf",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_volume_level_accessibility",
+   "unique_id": "HASHS24_volume_accessibility",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_battery_power",
+   "unique_id": "HASHS24_battery_power",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_battery_cycle_count",
+   "unique_id": "HASHS24_battery_cycles",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.sm_s928b_beacon_monitor",
+   "unique_id": "HASHS24_beacon_monitor",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_car_battery",
+   "unique_id": "HASHS24_car_battery",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_car_name",
+   "unique_id": "HASHS24_car_name",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_car_charging_status",
+   "unique_id": "HASHS24_car_charging_status",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_car_ev_connector_type",
+   "unique_id": "HASHS24_car_ev_connector",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_car_fuel",
+   "unique_id": "HASHS24_car_fuel",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_car_fuel_type",
+   "unique_id": "HASHS24_car_fuel_type",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_car_odometer",
+   "unique_id": "HASHS24_car_odometer",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_car_speed",
+   "unique_id": "HASHS24_car_speed",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_car_range_remaining",
+   "unique_id": "HASHS24_car_range_remaining",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_screen_brightness",
+   "unique_id": "HASHS24_screen_brightness",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_screen_off_timeout",
+   "unique_id": "HASHS24_screen_off_timeout",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_screen_orientation",
+   "unique_id": "HASHS24_screen_orientation",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_screen_rotation",
+   "unique_id": "HASHS24_screen_rotation",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_do_not_disturb_sensor",
+   "unique_id": "HASHS24_dnd_sensor",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_accent_color",
+   "unique_id": "HASHS24_accent_color",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "binary_sensor.sm_s928b_work_profile",
+   "unique_id": "HASHS24_is_work_profile",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_body_fat",
+   "unique_id": "HASHS24_health_connect_body_fat",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_diastolic_blood_pressure",
+   "unique_id": "HASHS24_health_connect_diastolic_blood_pressure",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_heart_rate_variability",
+   "unique_id": "HASHS24_health_connect_heart_rate_variability",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_oxygen_saturation",
+   "unique_id": "HASHS24_health_connect_oxygen_saturation",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_respiratory_rate",
+   "unique_id": "HASHS24_health_connect_respiratory_rate",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_resting_heart_rate",
+   "unique_id": "HASHS24_health_connect_resting_heart_rate",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_sleep_duration",
+   "unique_id": "HASHS24_health_connect_sleep_duration",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_systolic_blood_pressure",
+   "unique_id": "HASHS24_health_connect_systolic_blood_pressure",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_vo2_max",
+   "unique_id": "HASHS24_health_connect_vo2_max",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_weight",
+   "unique_id": "HASHS24_health_connect_weight",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_last_used_app",
+   "unique_id": "HASHS24_last_used_app",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_last_update_trigger",
+   "unique_id": "HASHS24_last_update",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_high_accuracy_update_interval",
+   "unique_id": "HASHS24_high_accuracy_update_interval",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "binary_sensor.sm_s928b_mobile_data_roaming",
+   "unique_id": "HASHS24_mobile_data_roaming",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_wi_fi_bssid",
+   "unique_id": "HASHS24_wifi_bssid",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "binary_sensor.sm_s928b_hotspot_state",
+   "unique_id": "HASHS24_hotspot_state",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_ipv6_addresses",
+   "unique_id": "HASHS24_ip6_addresses",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "binary_sensor.sm_s928b_nfc_state",
+   "unique_id": "HASHS24_nfc_state",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.sm_s928b_last_removed_notification",
+   "unique_id": "HASHS24_last_removed_notification",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_media_session",
+   "unique_id": "HASHS24_media_session",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_signal_strength_sim_1",
+   "unique_id": "HASHS24_sim_1_signal_strength",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.sm_s928b_signal_strength_sim_2",
+   "unique_id": "HASHS24_sim_2_signal_strength",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "binary_sensor.sm_s928b_interactive",
+   "unique_id": "HASHS24_is_interactive",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "binary_sensor.sm_s928b_doze_mode",
+   "unique_id": "HASHS24_is_idle",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "binary_sensor.sm_s928b_power_save",
+   "unique_id": "HASHS24_power_save",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.sm_s928b_proximity_sensor",
+   "unique_id": "HASHS24_proximity_sensor",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.sm_s928b_external_storage",
+   "unique_id": "HASHS24_external_storage",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.sm_s928b_mobile_rx_gb",
+   "unique_id": "HASHS24_mobile_rx_gb",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.sm_s928b_mobile_tx_gb",
+   "unique_id": "HASHS24_mobile_tx_gb",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.sm_s928b_total_rx_gb",
+   "unique_id": "HASHS24_total_rx_gb",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.sm_s928b_total_tx_gb",
+   "unique_id": "HASHS24_total_tx_gb",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_active_calories_burned",
+   "unique_id": "HASHS24_health_connect_active_calories_burned",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_active_notification_count",
+   "unique_id": "HASHS24_active_notification_count",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.s24_audio_mode",
+   "unique_id": "HASHS24_audio_mode",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_battery_health",
+   "unique_id": "HASHS24_battery_health",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_battery_level",
+   "unique_id": "HASHS24_battery_level",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_battery_state",
+   "unique_id": "HASHS24_battery_state",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_battery_temperature",
+   "unique_id": "HASHS24_battery_temperature",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_ble_transmitter",
+   "unique_id": "HASHS24_ble_emitter",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_blood_glucose",
+   "unique_id": "HASHS24_health_connect_blood_glucose",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_bluetooth_connection",
+   "unique_id": "HASHS24_bluetooth_connection",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "binary_sensor.s24_bluetooth_state",
+   "unique_id": "HASHS24_bluetooth_state",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_charger_type",
+   "unique_id": "HASHS24_charger_type",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_current_time_zone",
+   "unique_id": "HASHS24_current_time_zone",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_daily_distance",
+   "unique_id": "HASHS24_health_connect_distance",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_daily_elevation_gained",
+   "unique_id": "HASHS24_health_connect_elevation_gained",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_daily_floors",
+   "unique_id": "HASHS24_health_connect_floors_climbed",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_daily_steps",
+   "unique_id": "HASHS24_health_connect_steps",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_data_network_type_sim_1",
+   "unique_id": "HASHS24_sim_1_data_network_type",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_data_network_type_sim_2",
+   "unique_id": "HASHS24_sim_2_data_network_type",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_detected_activity",
+   "unique_id": "HASHS24_detected_activity",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "binary_sensor.s24_device_locked",
+   "unique_id": "HASHS24_device_locked",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "binary_sensor.s24_device_secure",
+   "unique_id": "HASHS24_device_secure",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_geocoded_location",
+   "unique_id": "HASHS24_geocoded_location",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_heart_rate",
+   "unique_id": "HASHS24_health_connect_heart_rate",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "binary_sensor.s24_high_accuracy_mode",
+   "unique_id": "HASHS24_high_accuracy_mode",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_internal_storage",
+   "unique_id": "HASHS24_storage_sensor",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "binary_sensor.s24_is_charging",
+   "unique_id": "HASHS24_is_charging",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "binary_sensor.s24_keyguard_locked",
+   "unique_id": "HASHS24_keyguard_locked",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "binary_sensor.s24_keyguard_secure",
+   "unique_id": "HASHS24_keyguard_secure",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_last_notification",
+   "unique_id": "HASHS24_last_notification",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_last_reboot",
+   "unique_id": "HASHS24_last_reboot",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_light_sensor",
+   "unique_id": "HASHS24_light_sensor",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "binary_sensor.s24_mobile_data",
+   "unique_id": "HASHS24_mobile_data",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "binary_sensor.s24_music_active",
+   "unique_id": "HASHS24_music_active",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_network_type",
+   "unique_id": "HASHS24_network_type",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_next_alarm",
+   "unique_id": "HASHS24_next_alarm",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_phone_state",
+   "unique_id": "HASHS24_phone_state",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_pressure_sensor",
+   "unique_id": "HASHS24_pressure_sensor",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_public_ip_address",
+   "unique_id": "HASHS24_public_ip_address",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_remaining_charge_time",
+   "unique_id": "HASHS24_remaining_charge_time",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_ringer_mode",
+   "unique_id": "HASHS24_audio_sensor",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_sim_1",
+   "unique_id": "HASHS24_sim_1",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_sim_2",
+   "unique_id": "HASHS24_sim_2",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_steps_sensor",
+   "unique_id": "HASHS24_steps_sensor",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_total_calories_burned",
+   "unique_id": "HASHS24_health_connect_total_calories_burned",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_wi_fi_connection",
+   "unique_id": "HASHS24_wifi_connection",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_wi_fi_frequency",
+   "unique_id": "HASHS24_wifi_frequency",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_wi_fi_ip_address",
+   "unique_id": "HASHS24_wifi_ip_address",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_wi_fi_link_speed",
+   "unique_id": "HASHS24_wifi_link_speed",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.s24_wi_fi_signal_strength",
+   "unique_id": "HASHS24_wifi_signal_strength",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "binary_sensor.s24_wi_fi_state",
+   "unique_id": "HASHS24_wifi_state",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.alex_s24_s24_basal_body_temperature",
+   "unique_id": "HASHS24_health_connect_basal_body_temperature",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.alex_s24_s24_basal_metabolic_rate",
+   "unique_id": "HASHS24_health_connect_basal_metabolic_rate",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.alex_s24_s24_body_temperature",
+   "unique_id": "HASHS24_health_connect_body_temperature",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.alex_s24_s24_body_water_mass",
+   "unique_id": "HASHS24_health_connect_body_water_mass",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.alex_s24_s24_bone_mass",
+   "unique_id": "HASHS24_health_connect_bone_mass",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.alex_s24_s24_height",
+   "unique_id": "HASHS24_health_connect_height",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.alex_s24_s24_daily_hydration",
+   "unique_id": "HASHS24_health_connect_hydration",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.alex_s24_s24_lean_body_mass",
+   "unique_id": "HASHS24_health_connect_lean_body_mass",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "notify.alex_s24",
+   "unique_id": "0000000000000001",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": null
+  },
+  {
+   "entity_id": "sensor.alex_s24_s24_tonal_palette",
+   "unique_id": "HASHS24_tonal_palette",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.alex_s24_s24_volume_level_assistant",
+   "unique_id": "HASHS24_volume_assistant",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.alex_s24_s24_sleep_start",
+   "unique_id": "HASHS24_health_connect_sleep_start",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.alex_s24_s24_sleep_end",
+   "unique_id": "HASHS24_health_connect_sleep_end",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.alex_s24_s24_light_sleep_duration",
+   "unique_id": "HASHS24_health_connect_sleep_light_duration",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.alex_s24_s24_deep_sleep_duration",
+   "unique_id": "HASHS24_health_connect_sleep_deep_duration",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.alex_s24_s24_rem_sleep_duration",
+   "unique_id": "HASHS24_health_connect_sleep_rem_duration",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.alex_s24_s24_awake_duration",
+   "unique_id": "HASHS24_health_connect_sleep_awake_duration",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.alex_s24_s24_awake_in_bed_duration",
+   "unique_id": "HASHS24_health_connect_sleep_awake_in_bed_duration",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.alex_s24_s24_out_of_bed_duration",
+   "unique_id": "HASHS24_health_connect_sleep_out_of_bed_duration",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.alex_s24_s24_unspecified_sleep_duration",
+   "unique_id": "HASHS24_health_connect_sleep_unspecified_duration",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  },
+  {
+   "entity_id": "sensor.alex_s24_s24_unknown_sleep_stage_duration",
+   "unique_id": "HASHS24_health_connect_sleep_unknown_duration",
+   "platform": "mobile_app",
+   "device_id": "device_S24",
+   "disabled_by": "integration"
+  }
+ ],
+ "devices": {
+  "device_SE": {
+   "name": "iPhone SE",
+   "manufacturer": "Apple"
+  },
+  "device_S24": {
+   "name": "Galaxy S24",
+   "manufacturer": "samsung"
+  }
+ },
+ "states": {
+  "device_tracker.iphone_se": "1",
+  "sensor.phone_floors_descended": "1",
+  "sensor.phone_floors_ascended": "1",
+  "sensor.phone_activity": "1",
+  "sensor.phone_distance": "1",
+  "sensor.phone_average_active_pace": "1",
+  "sensor.phone_steps": "1",
+  "sensor.phone_bssid": "1",
+  "sensor.phone_location_permission": "1",
+  "sensor.phone_ssid": "1",
+  "binary_sensor.phone_focus": "1",
+  "sensor.phone_geocoded_location": "1",
+  "sensor.phone_battery_level": "1",
+  "sensor.phone_storage": "1",
+  "sensor.phone_audio_output": "1",
+  "sensor.phone_battery_state": "1",
+  "sensor.phone_connection_type": "1",
+  "sensor.phone_sim_2": "1",
+  "sensor.phone_sim_1": "1",
+  "sensor.phone_last_update_trigger": "1",
+  "sensor.phone_app_version": "1",
+  "notify.iphone_se": "1",
+  "sensor.iphone_se_phone_pressure": "1",
+  "binary_sensor.iphone_se_phone_kiosk_mode": "1",
+  "binary_sensor.iphone_se_phone_kiosk_screensaver": "1",
+  "sensor.iphone_se_phone_current_cadence": "1",
+  "sensor.iphone_se_phone_current_pace": "1",
+  "sensor.iphone_se_phone_focus_name": "1",
+  "sensor.iphone_se_phone_kiosk_brightness": "1",
+  "sensor.iphone_se_phone_kiosk_volume": "1",
+  "sensor.iphone_se_phone_camera_stream": "1",
+  "binary_sensor.iphone_se_phone_camera_motion": "1",
+  "sensor.iphone_se_phone_walking_running_distance": "1",
+  "sensor.iphone_se_phone_health_steps": "1",
+  "sensor.iphone_se_phone_flights_climbed": "unavailable",
+  "sensor.iphone_se_phone_active_energy": "1",
+  "sensor.iphone_se_phone_resting_energy": "1",
+  "sensor.iphone_se_phone_move_goal": "1",
+  "sensor.iphone_se_phone_exercise_time": "unavailable",
+  "sensor.iphone_se_phone_stand_hours": "1",
+  "sensor.iphone_se_phone_vo2_max": "1",
+  "sensor.iphone_se_phone_stand_goal": "1",
+  "sensor.iphone_se_phone_exercise_goal": "1",
+  "sensor.iphone_se_phone_weight": "unavailable",
+  "sensor.iphone_se_phone_body_fat_percentage": "unavailable",
+  "sensor.iphone_se_phone_heart_rate": "1",
+  "sensor.iphone_se_phone_lean_body_mass": "unavailable",
+  "sensor.iphone_se_phone_height": "1",
+  "sensor.iphone_se_phone_resting_heart_rate": "1",
+  "sensor.iphone_se_phone_walking_heart_rate_average": "1",
+  "sensor.iphone_se_phone_heart_rate_variability": "1",
+  "sensor.iphone_se_phone_blood_pressure_systolic": "unavailable",
+  "sensor.iphone_se_phone_blood_pressure_diastolic": "unavailable",
+  "sensor.iphone_se_phone_water": "unavailable",
+  "sensor.iphone_se_phone_blood_oxygen": "1",
+  "sensor.iphone_se_phone_in_bed": "unavailable",
+  "sensor.iphone_se_phone_sleep_duration": "1",
+  "sensor.iphone_se_phone_respiratory_rate": "1",
+  "sensor.iphone_se_phone_awake": "1",
+  "sensor.iphone_se_phone_core_sleep": "1",
+  "sensor.iphone_se_phone_deep_sleep": "1",
+  "sensor.iphone_se_phone_rem_sleep": "1",
+  "sensor.iphone_se_phone_body_temperature": "unavailable",
+  "sensor.iphone_se_phone_basal_body_temperature": "unavailable",
+  "sensor.iphone_se_phone_blood_glucose": "unavailable",
+  "device_tracker.alex_s24": "1",
+  "sensor.sm_s928b_battery_cycle_count": "1",
+  "binary_sensor.sm_s928b_nfc_state": "1",
+  "sensor.sm_s928b_signal_strength_sim_1": "1",
+  "sensor.sm_s928b_proximity_sensor": "1",
+  "sensor.sm_s928b_external_storage": "1",
+  "sensor.sm_s928b_mobile_rx_gb": "1",
+  "sensor.sm_s928b_mobile_tx_gb": "1",
+  "sensor.sm_s928b_total_rx_gb": "1",
+  "sensor.sm_s928b_total_tx_gb": "1",
+  "sensor.s24_active_calories_burned": "1",
+  "sensor.s24_audio_mode": "1",
+  "sensor.s24_battery_health": "1",
+  "sensor.s24_battery_level": "1",
+  "sensor.s24_battery_state": "1",
+  "sensor.s24_battery_temperature": "1",
+  "sensor.s24_ble_transmitter": "1",
+  "sensor.s24_blood_glucose": "unknown",
+  "sensor.s24_bluetooth_connection": "1",
+  "binary_sensor.s24_bluetooth_state": "1",
+  "sensor.s24_charger_type": "1",
+  "sensor.s24_current_time_zone": "1",
+  "sensor.s24_daily_distance": "1",
+  "sensor.s24_daily_elevation_gained": "1",
+  "sensor.s24_daily_floors": "1",
+  "sensor.s24_daily_steps": "1",
+  "sensor.s24_data_network_type_sim_1": "1",
+  "sensor.s24_data_network_type_sim_2": "1",
+  "sensor.s24_detected_activity": "1",
+  "binary_sensor.s24_device_locked": "1",
+  "binary_sensor.s24_device_secure": "1",
+  "sensor.s24_geocoded_location": "1",
+  "sensor.s24_heart_rate": "1",
+  "binary_sensor.s24_high_accuracy_mode": "1",
+  "sensor.s24_internal_storage": "1",
+  "binary_sensor.s24_is_charging": "1",
+  "binary_sensor.s24_keyguard_locked": "1",
+  "binary_sensor.s24_keyguard_secure": "1",
+  "sensor.s24_last_notification": "1",
+  "sensor.s24_last_reboot": "1",
+  "sensor.s24_light_sensor": "1",
+  "binary_sensor.s24_mobile_data": "1",
+  "binary_sensor.s24_music_active": "1",
+  "sensor.s24_network_type": "1",
+  "sensor.s24_next_alarm": "1",
+  "sensor.s24_phone_state": "1",
+  "sensor.s24_pressure_sensor": "1",
+  "sensor.s24_public_ip_address": "1",
+  "sensor.s24_remaining_charge_time": "1",
+  "sensor.s24_ringer_mode": "1",
+  "sensor.s24_sim_1": "1",
+  "sensor.s24_sim_2": "1",
+  "sensor.s24_steps_sensor": "1",
+  "sensor.s24_total_calories_burned": "1",
+  "sensor.s24_wi_fi_connection": "1",
+  "sensor.s24_wi_fi_frequency": "1",
+  "sensor.s24_wi_fi_ip_address": "1",
+  "sensor.s24_wi_fi_link_speed": "1",
+  "sensor.s24_wi_fi_signal_strength": "1",
+  "binary_sensor.s24_wi_fi_state": "1",
+  "notify.alex_s24": "1"
+ }
+}
