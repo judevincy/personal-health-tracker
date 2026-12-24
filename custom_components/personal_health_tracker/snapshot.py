@@ -24,8 +24,8 @@ def phones(hass: HomeAssistant) -> list[DeviceReport]:
     ]
     devices = {
         d.id: {"name": d.name_by_user or d.name, "manufacturer": d.manufacturer}
-        for d in dev_reg.devices.values()
-        if any(i[0] == "mobile_app" for i in d.identifiers)
+        for entry in hass.config_entries.async_entries("mobile_app")
+        for d in dr.async_entries_for_config_entry(dev_reg, entry.entry_id)
     }
     states = {s.entity_id: s.state for s in hass.states.async_all("sensor")}
     return discover(entities, devices, states)

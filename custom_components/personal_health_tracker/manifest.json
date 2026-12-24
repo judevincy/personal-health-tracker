@@ -1,13 +1,23 @@
 {
   "domain": "personal_health_tracker",
   "name": "Personal Health Tracker in Home Assistant",
-  "codeowners": ["@judevincy"],
+  "after_dependencies": [
+    "backup"
+  ],
+  "codeowners": [
+    "@judevincy"
+  ],
   "config_flow": true,
-  "dependencies": ["mobile_app", "recorder"],
+  "dependencies": [
+    "frontend",
+    "http",
+    "mobile_app",
+    "recorder"
+  ],
   "documentation": "https://github.com/judevincy/personal-health-tracker",
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/judevincy/personal-health-tracker/issues",
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

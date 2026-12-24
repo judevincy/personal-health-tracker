@@ -99,6 +99,10 @@ class LastData(PersonEntity, SensorEntity):
         times = [r.updated for r in self.hub.readings.get(self.person, {}).values() if r.updated]
         return max(times) if times else None
 
+    @property
+    def extra_state_attributes(self):
+        return {"person": self.person}
+
 
 class Summary(PersonEntity, SensorEntity):
     """Points at the original sensors: which one is the best live source for each metric.
@@ -111,6 +115,8 @@ class Summary(PersonEntity, SensorEntity):
     _attr_name = "Health summary"
     _attr_native_unit_of_measurement = "metrics"
     _attr_state_class = SensorStateClass.MEASUREMENT
+    # The values are already in the history of the original sensors: do not save them twice.
+    _unrecorded_attributes = frozenset({"sources"})
 
     def __init__(self, hub: Hub, person: str) -> None:
         super().__init__(hub, person)
@@ -127,4 +133,4 @@ class Summary(PersonEntity, SensorEntity):
             m = BY_KEY[key]
             out[key] = {"label": m.label, "group": m.group, "value": r.value, "unit": r.unit,
                         "entity": r.entity_id, "device": r.device_name}
-        return {"sources": out}
+        return {"person": self.person, "sources": out}

@@ -53,10 +53,10 @@ const ago = (iso) => {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 // The "Health summary" sensor of a person lists the best original sensor per metric.
+// The person's name is an attribute, so renaming the device in Home Assistant breaks nothing.
 const summaries = (hass) => Object.keys(hass.states)
-  .filter((id) => id.startsWith("sensor.") && hass.states[id].attributes.sources &&
-    / Health summary$/.test(hass.states[id].attributes.friendly_name || ""))
-  .map((id) => ({ person: hass.states[id].attributes.friendly_name.replace(/ Health summary$/, ""), sources: hass.states[id].attributes.sources }));
+  .filter((id) => id.startsWith("sensor.") && hass.states[id].attributes.sources && hass.states[id].attributes.person)
+  .map((id) => ({ person: hass.states[id].attributes.person, sources: hass.states[id].attributes.sources }));
 const sourcesFor = (hass, person) => (summaries(hass).find((p) => p.person === person) || {}).sources || {};
 
 // Style options: [config key, editor label, [[value, label], ...]]. The first value is the default.
@@ -123,6 +123,10 @@ class PersonalHealthCard extends HTMLElement {
         const m = Math.round(Number(t.value));
         return `${Math.floor(m / 60)} <span class="u">h</span> ${m % 60} <span class="u">min</span>`;
       }
+      // Android sends sleep start and end as full timestamps: show the clock time.
+      if (/^\d{4}-\d\d-\d\dT/.test(t.value) && !Number.isNaN(Date.parse(t.value))) {
+        return esc(new Date(t.value).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+      }
       return `${esc(fmt(t.value))} <span class="u">${esc(t.unit)}</span>`;
     };
     const byKey = {};
@@ -181,7 +185,7 @@ class PersonalHealthCard extends HTMLElement {
       body = (rings ? ringRow(rings) : "") + (sections ? cols(sections) : "");
     }
     const last = Object.keys(hass.states).find((id) => id.startsWith("sensor.") &&
-      hass.states[id].attributes.friendly_name === `${this._config.person} Last data received`);
+      hass.states[id].attributes.device_class === "timestamp" && hass.states[id].attributes.person === this._config.person);
     const updated = last ? ago(hass.states[last].state) : "";
     const title = this._config.title || this._config.person || "Health";
     const header = this._config.header === false ? "" : `<header><h2>${esc(title)}</h2><small>${esc(updated)}</small></header>`;

@@ -12,10 +12,10 @@ import voluptuous as vol
 from homeassistant.config_entries import SOURCE_RECONFIGURE, ConfigFlow, ConfigFlowResult
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import selector
+from homeassistant.util import slugify
 
 from .const import (
-    CONF_CONSENT, CONF_EXCLUDED, CONF_HISTORY_DAYS, CONF_MIRROR, CONF_NOTICE_ACCEPTED, CONF_PEOPLE,
-    DOMAIN, HISTORY_CHOICES, MEDICAL_NOTICE,
+    CONF_CONSENT, CONF_EXCLUDED, CONF_MIRROR, CONF_NOTICE_ACCEPTED, CONF_PEOPLE, DOMAIN, MEDICAL_NOTICE,
 )
 from .discovery import DISABLED, HAS_DATA
 from .snapshot import phones
@@ -45,7 +45,6 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}
         self._selected: list[str] = []   # device ids the user chose to track
-        self._history = "30"
         self._mirror = False
 
     def _chosen(self):
@@ -96,13 +95,12 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
             elif not user_input.get("agree"):
                 errors["base"] = "consent_required"
             else:
-                self._data[CONF_CONSENT] = {"by": user_input["by"].strip(), "mode": user_input["mode"]}
+                self._data[CONF_CONSENT] = {"by": user_input["by"].strip()}
                 return await self.async_step_devices()
         return self.async_show_form(
             step_id="consent",
             data_schema=vol.Schema({
                 vol.Optional("by", default=prev.get("by", "")): str,
-                vol.Optional("mode", default=prev.get("mode", "one_for_all")): vol.In(["one_for_all", "each_person"]),
                 vol.Optional("agree", default=bool(prev)): bool,
                 BACK: bool,
             }),
@@ -239,8 +237,11 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
             if user_input.get("back"):
                 self._data.pop(CONF_PEOPLE, None)
                 return await self.async_step_sensors()
+            taken = {slugify(p["name"]) for p in self._data.get(CONF_PEOPLE, [])}
             if not user_input.get("name", "").strip():
                 errors["name"] = "name_required"
+            elif slugify(user_input["name"].strip()) in taken:
+                errors["name"] = "duplicate_name"
             elif not user_input.get("devices"):
                 errors["devices"] = "no_devices"
             else:
@@ -264,21 +265,18 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
-    # 6. history
+    # 6. options
     async def async_step_history(self, user_input=None) -> ConfigFlowResult:
         if user_input is not None:
             if user_input.get("back"):
                 self._data.pop(CONF_PEOPLE, None)
                 return await self.async_step_people()
-            self._history = user_input["history"]
-            self._data[CONF_HISTORY_DAYS] = HISTORY_CHOICES[self._history]
             self._mirror = bool(user_input.get("mirror", False))
             self._data[CONF_MIRROR] = self._mirror
             return await self.async_step_backup()
         return self.async_show_form(
             step_id="history",
             data_schema=vol.Schema({
-                vol.Optional("history", default=self._history): vol.In(list(HISTORY_CHOICES)),
                 vol.Optional("mirror", default=self._mirror): bool,
                 BACK: bool,
             }),

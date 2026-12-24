@@ -13,7 +13,6 @@
         "description": "![](/personal_health_tracker/img/consent.svg)\n\nHealth data is personal. One person can agree for everyone whose phones are listed, if they have asked them.",
         "data": {
           "by": "Name of person agreeing",
-          "mode": "Who agrees",
           "agree": "I agree to show this health data in Home Assistant",
           "back": "Go back to the previous page (then press Submit)"
         }
@@ -54,11 +53,10 @@
         }
       },
       "history": {
-        "title": "History",
-        "description": "![](/personal_health_tracker/img/history.svg)\n\nHow much past data to bring in, where the phone has it.",
+        "title": "Options",
+        "description": "![](/personal_health_tracker/img/history.svg)\n\nThe original phone sensors are used. Copies are only needed if you want one sensor per reading for each person.",
         "data": {
-          "history": "History",
-          "mirror": "Also create a copy sensor for each metric (off by default; the originals are used otherwise)",
+          "mirror": "Also create a copy sensor for each reading",
           "back": "Go back to the previous page (then press Submit)"
         }
       },
@@ -92,7 +90,8 @@
       "backup_not_encrypted": "Turn on backup encryption, or tick I understand.",
       "notice_required": "Tick I understand to continue.",
       "name_required": "Enter a name.",
-      "consent_required": "Consent is needed to continue."
+      "consent_required": "Consent is needed to continue.",
+      "duplicate_name": "That name is already used. Names that differ only in capitals or punctuation count as the same."
     },
     "abort": {
       "consent_required": "Consent is needed to continue.",

@@ -20,5 +20,4 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
             for p in hub.people
         ],
         "last_refresh": hub.last_refresh.isoformat() if hub.last_refresh else None,
-        "history_days": entry.data.get("history_days"),
     }

@@ -53,11 +53,33 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await async_ensure_static(hass)
     entry.runtime_data = hub = Hub(hass, entry)
     await hub.async_load()
+    _remove_old_people(hass, entry, hub.people)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     hub.refresh()
     entry.async_on_unload(async_track_time_interval(hass, hub.refresh, REFRESH))
     entry.async_on_unload(entry.add_update_listener(_reload))
     return True
+
+
+def _remove_old_people(hass: HomeAssistant, entry: ConfigEntry, people: list[dict]) -> None:
+    """Remove the device (and so the entities) of anyone no longer in the setup."""
+    from homeassistant.helpers import device_registry as dr
+    from homeassistant.util import slugify
+
+    wanted = {(DOMAIN, f"{entry.entry_id}_{slugify(p['name'])}") for p in people}
+    registry = dr.async_get(hass)
+    for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
+        if not device.identifiers & wanted:
+            registry.async_remove_device(device.id)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Deleting the integration also deletes the values it remembered."""
+    from homeassistant.helpers.storage import Store
+
+    from .hub import store_key
+
+    await Store(hass, 1, store_key(entry.entry_id)).async_remove()
 
 
 async def _reload(hass: HomeAssistant, entry: ConfigEntry) -> None:

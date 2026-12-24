@@ -17,6 +17,10 @@ from .snapshot import phones
 REFRESH = timedelta(minutes=1)
 
 
+def store_key(entry_id: str) -> str:
+    return f"{DOMAIN}.{entry_id}.seen"
+
+
 def signal(entry_id: str) -> str:
     return f"{DOMAIN}_update_{entry_id}"
 
@@ -29,7 +33,7 @@ class Hub:
         self.readings: dict[str, dict[str, Reading]] = {p["name"]: {} for p in self.people}
         self.last_refresh = None
         self.started = dt_util.utcnow()
-        self._store: Store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.seen")
+        self._store: Store = Store(hass, 1, store_key(entry.entry_id))
         self._seen: dict = {}
 
     async def async_load(self) -> None:

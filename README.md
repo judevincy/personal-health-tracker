@@ -10,7 +10,7 @@
 Apple Health and Health Connect, one card per person, laid out your way.
 
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-custom%20integration-41BDF5?logo=homeassistant&logoColor=white)
-![Version](https://img.shields.io/badge/version-0.1.0-blue)
+![Version](https://img.shields.io/badge/version-0.1.1-blue)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 [Features](#features) · [Install](#install) · [Card](#the-card) · [Readings](#readings) · [Troubleshooting](#troubleshooting) · [Notes](#notes) · [Support](#support)
@@ -69,8 +69,8 @@ Go to **Settings > Devices & services > Add integration** and search for **Perso
 | Devices | Tick the phones to track |
 | Sensors found | Check what each phone offers |
 | Choose sensors | Everything, by group, or one by one |
-| People | Name each person and pick their phones. Add as many people as you need |
-| History | Choose whether to create copy sensors (off by default). The history period is saved but **not used yet** |
+| People | Name each person and pick their phones. Add as many people as you need. Each name must be different |
+| Options | Choose whether to create copy sensors (off by default) |
 | Backups | Confirm your backups are encrypted |
 
 To change people, phones or sensors later, use the integration's menu > **Reconfigure**.
@@ -235,10 +235,11 @@ Details: [companion app sensor docs](https://companion.home-assistant.io/docs/co
 Delete the cards, delete the integration under **Settings > Devices & services**, remove `/config/custom_components/personal_health_tracker` (or remove it in HACS), then restart. The phone sensors stay as they are.
 
 ## Notes
-- **Status: early version (0.1.0).** Seen working with real data from an iPhone paired with an Apple Watch and from Android phones. Not every reading or phone model has been tried.
+- **Status: early version (0.1.1).** Seen working with real data from an iPhone paired with an Apple Watch and from Android phones. Not every reading or phone model has been tried.
 - The card editor has been tested in a desktop test browser with sample data.
-- Not built yet: alerts and notifications, history import, long-term statistics, phone widgets.
-- Automated tests for the selection and discovery logic are in `checks/` (`python3 -m pytest`). They do not cover the setup screens.
+- Not built yet: alerts and notifications, history import, long-term statistics of its own, phone widgets.
+- Updating from 0.1.0: restart, then refresh the page. No setup changes are needed.
+- Tests: `checks/` covers the selection and discovery logic (`python3 -m pytest`). `checks_ha/` runs setup, changes and removal inside a test Home Assistant (`pip install -r requirements_test.txt`, then `python3 -m pytest checks_ha`).
 
 ## Support
 This project is free. If it is useful to you, you can [buy me a coffee](https://buymeacoffee.com/judev).
