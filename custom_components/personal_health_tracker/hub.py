@@ -6,9 +6,11 @@ from datetime import timedelta
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_EXCLUDED, CONF_PEOPLE, DOMAIN
+from .freshness import real_times
 from .selection import MAX_AGE, Reading, best_readings
 from .snapshot import phones
 
@@ -26,6 +28,15 @@ class Hub:
         self.people: list[dict] = entry.data[CONF_PEOPLE]
         self.readings: dict[str, dict[str, Reading]] = {p["name"]: {} for p in self.people}
         self.last_refresh = None
+        self.started = dt_util.utcnow()
+        self._store: Store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.seen")
+        self._seen: dict = {}
+
+    async def async_load(self) -> None:
+        self._seen = await self._store.async_load() or {}
+
+    async def async_save(self) -> None:
+        await self._store.async_save(self._seen)
 
     @callback
     def refresh(self, _now=None) -> None:
@@ -35,6 +46,15 @@ class Hub:
             s.entity_id: (s.state, s.attributes.get("unit_of_measurement"), s.last_reported)
             for s in self.hass.states.async_all("sensor")
         }
+        # Only remember the sensors of the phones being tracked.
+        tracked = {
+            s.entity_id
+            for person in self.people for d in person["devices"] if d in reports
+            for s in reports[d].sensors if s.entity_id in states
+        }
+        fixed, self._seen = real_times({e: states[e] for e in tracked}, self._seen, self.started)
+        states.update(fixed)
+        self._store.async_delay_save(lambda: self._seen, 60)
         for person in self.people:
             order = [reports[d] for d in person["devices"] if d in reports]
             self.readings[person["name"]] = best_readings(order, states, now=now, excluded=set(self.entry.data.get(CONF_EXCLUDED, [])))

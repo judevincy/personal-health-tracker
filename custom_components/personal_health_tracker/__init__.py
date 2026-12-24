@@ -52,6 +52,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     await async_ensure_static(hass)
     entry.runtime_data = hub = Hub(hass, entry)
+    await hub.async_load()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     hub.refresh()
     entry.async_on_unload(async_track_time_interval(hass, hub.refresh, REFRESH))
@@ -66,5 +67,6 @@ async def _reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if ok:
+        await entry.runtime_data.async_save()
         entry.runtime_data.clear_issues()
     return ok
