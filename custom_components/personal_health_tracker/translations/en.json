@@ -37,9 +37,9 @@
       },
       "sensors": {
         "title": "Choose sensors",
-        "description": "![](/personal_health_tracker/img/devices.svg)\n\nTick the sensors to use. Unticked ones are ignored. A sensor with no data yet stays hidden until it has a live value.",
+        "description": "![](/personal_health_tracker/img/devices.svg)\n\n{count} sensors found on the chosen devices. How do you want to pick?",
         "data": {
-          "use": "Sensors to use",
+          "how": "How to choose",
           "back": "Go back to the previous page (then press Submit)"
         }
       },
@@ -69,6 +69,22 @@
           "understood": "I understand",
           "back": "Go back to the previous page (then press Submit)"
         }
+      },
+      "sensors_groups": {
+        "title": "Choose groups",
+        "description": "![](/personal_health_tracker/img/devices.svg)\n\nTick the groups to use. Sensors with no live value stay hidden.",
+        "data": {
+          "groups": "Groups to use",
+          "back": "Go back to the previous page (then press Submit)"
+        }
+      },
+      "sensors_pick": {
+        "title": "Pick sensors",
+        "description": "![](/personal_health_tracker/img/devices.svg)\n\nTick the sensors to use. Unticked ones are ignored. Type in the box to search.",
+        "data": {
+          "use": "Sensors to use",
+          "back": "Go back to the previous page (then press Submit)"
+        }
       }
     },
     "error": {
@@ -88,6 +104,15 @@
     "no_fresh_data": {
       "title": "No fresh health data for {person}",
       "description": "None of the chosen phones for {person} has sent a health reading in the last {hours} hours. Open the Home Assistant app on the phone and check Health permissions (Apple Health or Health Connect) are still allowed."
+    }
+  },
+  "selector": {
+    "sensor_mode": {
+      "options": {
+        "all": "Use everything found (recommended)",
+        "groups": "Choose by group (Heart, Sleep, Activity...)",
+        "one_by_one": "Pick one by one"
+      }
     }
   }
 }

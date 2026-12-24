@@ -157,27 +157,73 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders={"found": "\n".join(lines) or "No devices chosen."},
         )
 
-    # choose which individual sensors to use (the rest are ignored)
-    async def async_step_sensors(self, user_input=None) -> ConfigFlowResult:
-        from .metrics import BY_KEY  # noqa: F401  (labels come from the metric on each sensor)
+    # choose which sensors to use: everything, by group, or one by one
+    def _found(self):
+        return {s.entity_id: (s, r) for r in self._chosen() for s in r.sensors if s.status != DISABLED}
 
-        found = {s.entity_id: (s, r) for r in self._chosen() for s in r.sensors if s.status != DISABLED}
-        previous = set(self._data.get(CONF_EXCLUDED, []))
+    async def async_step_sensors(self, user_input=None) -> ConfigFlowResult:
         if user_input is not None:
             if user_input.get("back"):
                 return await self.async_step_discover()
+            mode = user_input.get("how", "all")
+            if mode == "all":
+                self._data[CONF_EXCLUDED] = []
+                return await self.async_step_people()
+            return await self.async_step_sensors_groups() if mode == "groups" else await self.async_step_sensors_pick()
+        return self.async_show_form(
+            step_id="sensors",
+            data_schema=vol.Schema({
+                vol.Optional("how", default="all"): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=["all", "groups", "one_by_one"], translation_key="sensor_mode",
+                        mode=selector.SelectSelectorMode.LIST,
+                    )
+                ),
+                BACK: bool,
+            }),
+            description_placeholders={"count": str(len(self._found()))},
+        )
+
+    async def async_step_sensors_groups(self, user_input=None) -> ConfigFlowResult:
+        found = self._found()
+        groups = {}
+        for eid, (s, _r) in found.items():
+            groups.setdefault(s.metric.group, []).append(eid)
+        if user_input is not None:
+            if user_input.get("back"):
+                return await self.async_step_sensors()
+            use = set(user_input.get("groups", []))
+            self._data[CONF_EXCLUDED] = sorted(e for g, ids in groups.items() if g not in use for e in ids)
+            return await self.async_step_people()
+        options = [selector.SelectOptionDict(value=g, label=f"{g.title()} ({len(ids)})") for g, ids in sorted(groups.items())]
+        return self.async_show_form(
+            step_id="sensors_groups",
+            data_schema=vol.Schema({
+                vol.Optional("groups", default=sorted(groups)): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=options, multiple=True)
+                ),
+                BACK: bool,
+            }),
+        )
+
+    async def async_step_sensors_pick(self, user_input=None) -> ConfigFlowResult:
+        found = self._found()
+        previous = set(self._data.get(CONF_EXCLUDED, []))
+        if user_input is not None:
+            if user_input.get("back"):
+                return await self.async_step_sensors()
             use = set(user_input.get("use", []))
             self._data[CONF_EXCLUDED] = sorted(e for e in found if e not in use)
             return await self.async_step_people()
         options = [
             selector.SelectOptionDict(
                 value=eid,
-                label=f"{s.metric.label} - {r.name}" + ("" if s.status == HAS_DATA else " (no data yet)"),
+                label=f"{s.metric.group.title()} / {s.metric.label} - {r.name}" + ("" if s.status == HAS_DATA else " (no data yet)"),
             )
-            for eid, (s, r) in sorted(found.items(), key=lambda kv: (kv[1][0].metric.label, kv[1][1].name))
+            for eid, (s, r) in sorted(found.items(), key=lambda kv: (kv[1][0].metric.group, kv[1][0].metric.label, kv[1][1].name))
         ]
         return self.async_show_form(
-            step_id="sensors",
+            step_id="sensors_pick",
             data_schema=vol.Schema({
                 vol.Optional("use", default=[e for e in found if e not in previous]): selector.SelectSelector(
                     selector.SelectSelectorConfig(options=options, multiple=True)
