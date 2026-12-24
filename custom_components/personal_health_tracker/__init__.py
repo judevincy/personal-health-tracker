@@ -12,33 +12,37 @@ from .const import DOMAIN
 PLATFORMS = ["sensor"]
 
 
-async def async_setup(hass: HomeAssistant, config: dict) -> bool:
-    """Serve the illustrations so the setup pages can show them."""
-    from pathlib import Path
+async def async_ensure_static(hass: HomeAssistant) -> None:
+    """Serve the illustrations and the card file. Safe to call many times.
 
-    from homeassistant.components.http import StaticPathConfig
-
-    img = Path(__file__).parent / "www" / "img"
-    await hass.http.async_register_static_paths(
-        [StaticPathConfig("/personal_health_tracker/img", str(img), True)]
-    )
-    return True
-
-
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    hass.data.setdefault(DOMAIN, {})
+    The setup pages need the illustrations before any config entry exists, so the config flow
+    calls this too.
+    """
     from pathlib import Path
 
     from homeassistant.components.frontend import add_extra_js_url
     from homeassistant.components.http import StaticPathConfig
 
-    card = Path(__file__).parent / "www" / "personal-health-card.js"
-    if not hass.data[DOMAIN].get("card"):
-        await hass.http.async_register_static_paths(
-            [StaticPathConfig("/personal_health_tracker/card.js", str(card), False)]
-        )
-        add_extra_js_url(hass, "/personal_health_tracker/card.js")
-        hass.data[DOMAIN]["card"] = True
+    store = hass.data.setdefault(DOMAIN, {})
+    if store.get("static"):
+        return
+    base = Path(__file__).parent / "www"
+    await hass.http.async_register_static_paths([
+        StaticPathConfig("/personal_health_tracker/img", str(base / "img"), True),
+        StaticPathConfig("/personal_health_tracker/card.js", str(base / "personal-health-card.js"), False),
+    ])
+    add_extra_js_url(hass, "/personal_health_tracker/card.js")
+    store["static"] = True
+
+
+async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+    await async_ensure_static(hass)
+    return True
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    hass.data.setdefault(DOMAIN, {})
+    await async_ensure_static(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_reload))
     return True

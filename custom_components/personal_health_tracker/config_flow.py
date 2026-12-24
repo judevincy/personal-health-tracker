@@ -53,6 +53,9 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_user(self, user_input=None) -> ConfigFlowResult:
         if self._async_current_entries():
             return self.async_abort(reason="single_instance_allowed")
+        from . import async_ensure_static
+
+        await async_ensure_static(self.hass)   # so the page illustrations load
         return await self.async_step_notice()
 
     # 1. medical notice
