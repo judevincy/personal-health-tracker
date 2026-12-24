@@ -28,7 +28,6 @@ class Metric:
     unit: str
     ios: str | None = None
     android: str | None = None
-    merge: bool = True  # False: values from different phones must never be combined
 
 
 METRICS: tuple[Metric, ...] = (
@@ -48,8 +47,8 @@ METRICS: tuple[Metric, ...] = (
     Metric("sleep_rem", "REM sleep", "sleep", "min", "health_sleep_rem", "health_connect_sleep_rem_duration"),
     Metric("sleep_awake", "Awake during sleep", "sleep", "min", "health_sleep_awake", "health_connect_sleep_awake_duration"),
     # Apple calls this stage "core", Android calls it "light". They are not treated as equal.
-    Metric("sleep_core", "Core sleep", "sleep", "min", "health_sleep_core", None, merge=False),
-    Metric("sleep_light", "Light sleep", "sleep", "min", None, "health_connect_sleep_light_duration", merge=False),
+    Metric("sleep_core", "Core sleep", "sleep", "min", "health_sleep_core", None),
+    Metric("sleep_light", "Light sleep", "sleep", "min", None, "health_connect_sleep_light_duration"),
     Metric("sleep_in_bed", "Time in bed", "sleep", "min", "health_sleep_in_bed", None),
     Metric("sleep_start", "Sleep start", "sleep", "", None, "health_connect_sleep_start"),
     Metric("sleep_end", "Sleep end", "sleep", "", None, "health_connect_sleep_end"),
@@ -58,14 +57,14 @@ METRICS: tuple[Metric, ...] = (
     Metric("sleep_unspecified", "Unspecified sleep", "sleep", "min", None, "health_connect_sleep_unspecified_duration"),
     Metric("sleep_unknown", "Unknown sleep stage", "sleep", "min", None, "health_connect_sleep_unknown_duration"),
     # Activity
-    Metric("steps", "Steps", "activity", "steps", "health_steps", "health_connect_steps", merge=False),
+    Metric("steps", "Steps", "activity", "steps", "health_steps", "health_connect_steps"),
     Metric("distance", "Distance", "activity", "m", "health_distance_walking_running", "health_connect_distance"),
     Metric("floors", "Floors climbed", "activity", "floors", "health_flights_climbed", "health_connect_floors_climbed"),
     Metric("elevation_gained", "Elevation gained", "activity", "m", None, "health_connect_elevation_gained"),
     Metric("active_energy", "Active energy", "activity", "kcal", "health_active_energy_burned", "health_connect_active_calories_burned"),
     # iPhone: kcal since midnight. Android: kcal per day rate. Different meaning, kept apart.
-    Metric("resting_energy", "Resting energy", "activity", "kcal", "health_basal_energy_burned", None, merge=False),
-    Metric("basal_metabolic_rate", "Basal metabolic rate", "activity", "kcal/day", None, "health_connect_basal_metabolic_rate", merge=False),
+    Metric("resting_energy", "Resting energy", "activity", "kcal", "health_basal_energy_burned", None),
+    Metric("basal_metabolic_rate", "Basal metabolic rate", "activity", "kcal/day", None, "health_connect_basal_metabolic_rate"),
     Metric("total_energy", "Total energy", "activity", "kcal", None, "health_connect_total_calories_burned"),
     Metric("exercise_time", "Exercise time", "activity", "min", "health_apple_exercise_time", None),
     Metric("stand_hours", "Stand hours", "activity", "h", "health_apple_stand_hours", None),
