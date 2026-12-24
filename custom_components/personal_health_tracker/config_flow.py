@@ -139,7 +139,7 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="discover",
             data_schema=vol.Schema({
-                vol.Optional("enable_switched_off", default=True): bool,
+                vol.Optional("enable_switched_off", default=False): bool,
                 vol.Optional("recheck", default=False): bool,
                 BACK: bool,
             }),

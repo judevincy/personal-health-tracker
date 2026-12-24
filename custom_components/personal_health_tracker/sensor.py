@@ -6,6 +6,7 @@ from datetime import timedelta
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util, slugify
@@ -57,13 +58,21 @@ def callback_safe(fn):
 
 class HealthSensor(SensorEntity):
     _attr_should_poll = False
+    _attr_has_entity_name = True
     _attr_state_class = SensorStateClass.MEASUREMENT
 
     def __init__(self, entry_id: str, person: str, key: str) -> None:
         metric = BY_KEY[key]
         self._reading: Reading | None = None
         self._attr_unique_id = f"{entry_id}_{slugify(person)}_{key}"
-        self._attr_name = f"{person} {metric.label}"
+        self._attr_name = metric.label
+        # one device per person, so the integration page lists people like a normal device page
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, f"{entry_id}_{slugify(person)}")},
+            name=person,
+            manufacturer="Personal Health Tracker",
+            model="Health summary",
+        )
         self._attr_native_unit_of_measurement = metric.unit or None
 
     def set_reading(self, reading: Reading | None) -> None:
