@@ -234,7 +234,7 @@ Details: [companion app sensor docs](https://companion.home-assistant.io/docs/co
 - The diagnostics download lists which readings are live, not their values.
 
 ## Removing
-Delete the cards, delete the integration under **Settings > Devices & services**, remove `/config/custom_components/personal_health_tracker` (or remove it in HACS), then restart. The phone sensors stay as they are.
+Delete the cards, delete the integration under **Settings > Devices & services**, remove `/config/custom_components/personal_health_tracker` (or remove it in the Marketplace or HACS), then restart. The phone sensors stay as they are.
 
 ## Notes
 - **Status: early version (0.1.1).** Seen working with real data from an iPhone paired with an Apple Watch and from Android phones. Not every reading or phone model has been tried.
