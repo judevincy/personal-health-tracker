@@ -39,7 +39,7 @@ const spark = (points) => {
   const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const line = points.map(([x, y]) => `${((x - x0) / (x1 - x0 || 1) * 100).toFixed(1)},${(22 - (y - y0) / (y1 - y0 || 1) * 20).toFixed(1)}`).join(" ");
-  return `<svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline points="${line}" fill="none" stroke="var(--primary-color,#03a9f4)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
+  return `<svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline points="${line}" fill="none" stroke="var(--accent,var(--primary-color,#03a9f4))" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
 };
 
 const ago = (iso) => {
@@ -58,6 +58,19 @@ const summaries = (hass) => Object.keys(hass.states)
     / Health summary$/.test(hass.states[id].attributes.friendly_name || ""))
   .map((id) => ({ person: hass.states[id].attributes.friendly_name.replace(/ Health summary$/, ""), sources: hass.states[id].attributes.sources }));
 const sourcesFor = (hass, person) => (summaries(hass).find((p) => p.person === person) || {}).sources || {};
+
+// Style options: [config key, editor label, [[value, label], ...]]. The first value is the default.
+const STYLES = [
+  ["look", "Look", [["soft", "Soft"], ["outline", "Outlined"], ["plain", "Plain"], ["bold", "Coloured"]]],
+  ["size", "Size", [["normal", "Normal"], ["compact", "Compact"], ["large", "Large"]]],
+  ["columns", "Columns", [["auto", "Fit the width"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"]]],
+];
+// Only known values reach the page; anything else falls back to the default.
+const style = (config, key) => {
+  const values = STYLES.find(([k]) => k === key)[2].map(([v]) => v);
+  return values.includes(String(config[key])) ? String(config[key]) : values[0];
+};
+const colour = (v) => (/^#[0-9a-f]{6}$/i.test(v || "") ? v : "");
 
 class PersonalHealthCard extends HTMLElement {
   static getConfigElement() { return document.createElement("personal-health-card-editor"); }
@@ -121,12 +134,12 @@ class PersonalHealthCard extends HTMLElement {
       `<div class="ring" data-entity="${esc(byKey[v].entity)}">${ring(Number(byKey[v].value), Number(byKey[g].value), title, colour, esc(byKey[v].unit))}</div>`;
     const tile = (t, many) => `
         <div class="tile" data-entity="${esc(t.entity)}"${many ? ` title="${esc(t.device)}"` : ""}><div class="l">${esc(t.label)}</div>
-        <div class="v">${show(groupOf[t.key], t)}</div>${TRENDS[t.key] ? spark(this._hist[t.entity]) : ""}
+        <div class="v">${show(groupOf[t.key], t)}</div>${TRENDS[t.key] && this._config.trends !== false ? spark(this._hist[t.entity]) : ""}
         ${many ? `<div class="d">${esc(t.device)}</div>` : ""}</div>`;
     const section = (g, title, list) => {
       const devices = [...new Set(list.map((t) => t.device))];
-      return `<div class="group g-${g}">
-      <h3 class="gh">${icon(g)}<span>${title}</span>${devices.length === 1 ? `<small>${esc(devices[0])}</small>` : ""}</h3>
+      return `<div class="group g-${g}" style="--tint:${ICON[g][0]}">
+      <h3 class="gh">${this._config.icons === false ? "" : icon(g)}<span>${title}</span>${devices.length === 1 ? `<small>${esc(devices[0])}</small>` : ""}</h3>
       <div class="grid">${list.map((t) => tile(t, devices.length > 1)).join("")}</div></div>`;
     };
     const cols = (html) => `<div class="cols">${html}</div>`;
@@ -177,7 +190,7 @@ class PersonalHealthCard extends HTMLElement {
       : "No live health data yet. Check phone permissions.";
     // Redraw only when something on this card changed, so animations do not restart every
     // time any other entity in Home Assistant updates.
-    for (const t of Object.values(byKey)) if (TRENDS[t.key]) this._loadHistory(t.entity, TRENDS[t.key]);
+    for (const t of Object.values(byKey)) if (TRENDS[t.key] && this._config.trends !== false) this._loadHistory(t.entity, TRENDS[t.key]);
     const sig = JSON.stringify([this._config, body, header]);
     if (sig === this._sig) return;
     const first = this._sig === undefined || this._sig === null || !this._shown;
@@ -186,6 +199,9 @@ class PersonalHealthCard extends HTMLElement {
     const bpm = Number((Object.values(sources).find((s) => s.label === "Heart rate") || {}).value);
     const beat = bpm > 30 && bpm < 220 ? (60 / bpm).toFixed(2) : "";
     // Groups flow into as many columns as the card is wide, so the card stays short.
+    const accent = colour(this._config.accent);
+    const columns = style(this._config, "columns");
+    const classes = `wrap look-${style(this._config, "look")} size-${style(this._config, "size")}${accent ? " tinted" : ""}${first ? " first" : ""}`;
     this.innerHTML = `<ha-card>
       <style>
         .wrap{padding:10px 12px 12px} h2{margin:0 0 6px;font-size:20px;font-weight:600}
@@ -209,9 +225,18 @@ class PersonalHealthCard extends HTMLElement {
         .first .arc{animation:draw .9s ease-out both}@keyframes draw{from{stroke-dasharray:0 var(--len)}}
         .spark{display:block;width:100%;height:22px;margin-top:2px}
         .tile{cursor:pointer;transition:transform .15s}.tile:hover{transform:translateY(-2px)}
+        ${columns === "auto" ? "" : `.cols{columns:${columns}}`}
+        .tinted h2{color:var(--accent)} .tinted .tile{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+        .look-outline .tile{background:transparent;border:1px solid var(--accent,var(--divider-color,#ccc))}
+        .look-plain .tile{background:transparent;padding-left:0;padding-right:0}
+        .look-bold .tile{background:color-mix(in srgb,var(--accent,var(--tint,#03a9f4)) 18%,transparent);border-left:3px solid var(--accent,var(--tint,#03a9f4))}
+        .size-compact .l{font-size:10px}.size-compact .v{font-size:14px}.size-compact .tile{padding-top:2px;padding-bottom:2px}
+        .size-compact .spark{height:14px}
+        .size-large .l{font-size:13px}.size-large .v{font-size:25px}.size-large .u{font-size:13px}.size-large .tile{padding-top:9px;padding-bottom:9px}
+        .size-large .gh{font-size:17px}.size-large .spark{height:32px}
         @media (prefers-reduced-motion: reduce){.group,svg,.arc,.tile{animation:none!important;transition:none!important}}
       </style>
-      <div class="wrap${first ? " first" : ""}">${header}
+      <div class="${classes}"${accent ? ` style="--accent:${accent}"` : ""}>${header}
       ${body || esc(empty)}</div></ha-card>`;
     // Tap a tile or ring to open the history of the original sensor.
     this.querySelectorAll("[data-entity]").forEach((el) => el.addEventListener("click", () => {
@@ -254,7 +279,7 @@ class PersonalHealthCardEditor extends HTMLElement {
       ...GROUPS.map(([g]) => `group:${g}`).filter((i) => this._live(i, sources))];
   }
   _draw() {
-    if (!this._hass || !this._config) return;
+    if (!this._hass || !this._config || this._dragging) return;
     const c = this._config;
     const people = summaries(this._hass).map((p) => p.person);
     if (c.person && !people.includes(c.person)) people.push(c.person);
@@ -277,30 +302,53 @@ class PersonalHealthCardEditor extends HTMLElement {
         .ed select,.ed input[type=text],.ed button{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--divider-color,#ccc);background:var(--card-background-color,#fff);color:var(--primary-text-color,#111)}
         .ed button{cursor:pointer}.ed button:disabled{opacity:.3;cursor:default}
         .ed ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-        .ed li{display:flex;align-items:center;gap:6px}.ed li span{flex:1}.ed small{opacity:.6}
+        .ed li{display:flex;align-items:center;gap:6px;border-radius:8px}.ed li span{flex:1}.ed small{opacity:.6}
+        .ed .grip{flex:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:8px 10px;opacity:.6;font-size:18px}
+        .ed li.drag{background:var(--secondary-background-color,#eee);box-shadow:0 2px 8px #0003}
+        .ed details{border:1px solid var(--divider-color,#ccc);border-radius:8px;padding:8px 10px}
+        .ed summary{cursor:pointer;font-weight:500}.ed details>div{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+        .ed input[type=color]{width:56px;height:34px;padding:0;border:none;background:none}
+        .ed .row{display:flex;align-items:center;gap:8px}
       </style>
       <div class="ed">
         <label>Person<select data-f="person">${c.person ? "" : '<option value="">Choose a person</option>'}${people.map((p) => `<option value="${esc(p)}"${p === c.person ? " selected" : ""}>${esc(p)}</option>`).join("")}</select></label>
         <label>Card title<input type="text" data-f="title" value="${esc(c.title || "")}" placeholder="${esc(c.person || "")}"></label>
         <label class="chk"><input type="checkbox" data-f="header"${c.header === false ? "" : " checked"}>Show title and update time</label>
         ${!items ? `<div>Showing everything that has live data.</div><button type="button" data-a="custom">Customise what is shown</button>` : `
-        <ol>${items.map((i, n) => `<li><span>${esc(this._name(i, sources))}${this._live(i, sources) ? "" : " <small>(no live data now)</small>"}</span>
+        <div><small>Drag ≡ to reorder, or use the arrows.</small></div>
+        <ol>${items.map((i, n) => `<li data-item="${esc(i)}"><b class="grip" title="Drag to reorder">≡</b><span>${esc(this._name(i, sources))}${this._live(i, sources) ? "" : " <small>(no live data now)</small>"}</span>
           <button type="button" data-a="up" data-n="${n}" title="Move up"${n === 0 ? " disabled" : ""}>↑</button>
           <button type="button" data-a="down" data-n="${n}" title="Move down"${n === items.length - 1 ? " disabled" : ""}>↓</button>
           <button type="button" data-a="remove" data-n="${n}" title="Remove">✕</button></li>`).join("")}</ol>
         <label>Add to card<select data-f="add"><option value="">Choose what to add</option>${add}</select></label>
         <button type="button" data-a="clear">Remove everything</button>
         <button type="button" data-a="auto">Back to automatic</button>`}
+        <details${this._styleOpen ? " open" : ""}><summary>Style</summary><div>
+          ${STYLES.map(([key, label, values]) => `<label>${label}<select data-s="${key}">${values.map(([v, t]) => `<option value="${v}"${style(c, key) === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>`).join("")}
+          <label>Accent colour<span class="row"><input type="color" data-f="accent" value="${colour(c.accent) || "#03a9f4"}">${colour(c.accent) ? '<button type="button" data-a="noaccent">Use theme colours</button>' : "<small>Using theme colours</small>"}</span></label>
+          <label class="chk"><input type="checkbox" data-f="icons"${c.icons === false ? "" : " checked"}>Section icons</label>
+          <label class="chk"><input type="checkbox" data-f="trends"${c.trends === false ? "" : " checked"}>Trend lines</label>
+        </div></details>
       </div>`;
+    const details = this.querySelector("details");
+    details.addEventListener("toggle", () => { this._styleOpen = details.open; });
+    this.querySelectorAll("[data-s]").forEach((el) => el.addEventListener("change", () => {
+      const fallback = STYLES.find(([k]) => k === el.dataset.s)[2][0][0];
+      this._change({ [el.dataset.s]: el.value === fallback ? undefined : el.value });
+    }));
+    this.querySelectorAll(".grip").forEach((grip) => grip.addEventListener("pointerdown", (e) => this._drag(e, grip)));
     this.querySelectorAll("[data-f]").forEach((el) => el.addEventListener("change", () => {
       const f = el.dataset.f;
       if (f === "person") this._change({ person: el.value });
       if (f === "title") this._change({ title: el.value.trim() || undefined });
       if (f === "header") this._change({ header: el.checked ? undefined : false });
+      if (f === "accent") this._change({ accent: el.value });
+      if (f === "icons" || f === "trends") this._change({ [f]: el.checked ? undefined : false });
       if (f === "add" && el.value) this._change({ show: [...(this._config.show || []), el.value] });
     }));
     this.querySelectorAll("[data-a]").forEach((el) => el.addEventListener("click", () => {
       const a = el.dataset.a, n = Number(el.dataset.n);
+      if (a === "noaccent") return this._change({ accent: undefined });
       if (a === "custom") return this._change({ show: this._defaults(sources), hide: undefined });
       if (a === "auto") return this._change({ show: undefined });
       if (a === "clear") return this._change({ show: [] });
@@ -311,6 +359,32 @@ class PersonalHealthCardEditor extends HTMLElement {
     }));
   }
 }
+// Drag a row by its handle. Pointer events cover both mouse and touch.
+PersonalHealthCardEditor.prototype._drag = function (event, grip) {
+  event.preventDefault();
+  const row = grip.closest("li"), list = row.parentElement;
+  this._dragging = true;
+  row.classList.add("drag");
+  const move = (e) => {
+    const next = [...list.children].find((li) => {
+      if (li === row) return false;
+      const box = li.getBoundingClientRect();
+      return e.clientY < box.top + box.height / 2;
+    });
+    if ((next || null) !== row.nextElementSibling) list.insertBefore(row, next || null);
+  };
+  const end = () => {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", end);
+    window.removeEventListener("pointercancel", end);
+    this._dragging = false;
+    this._sig = undefined;               // rows were moved by hand: always redraw
+    this._change({ show: [...list.children].map((li) => li.dataset.item) });
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", end);
+  window.addEventListener("pointercancel", end);
+};
 customElements.define("personal-health-card-editor", PersonalHealthCardEditor);
 window.customCards = window.customCards || [];
 window.customCards.push({ type: "personal-health-card", name: "Personal Health", description: "Live health readings: choose what to show and in what order", preview: true });

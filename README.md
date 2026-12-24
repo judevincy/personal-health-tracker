@@ -29,7 +29,7 @@ Installed and running on Home Assistant 2026.12: setup flow, per-person Health s
 The card editor lets you pick the person, set or hide the title, and choose what is shown:
 
 - **Automatic** (default): everything with a live value.
-- **Customise what is shown:** add goal rings, whole sections or single items, move them up and down, or remove them. Put the same card on as many dashboards as you like, each with its own layout.
+- **Customise what is shown:** add goal rings, whole sections or single items, drag them into order (or use the arrows), or remove them. Put the same card on as many dashboards as you like, each with its own layout.
 
 The same in YAML:
 
@@ -38,6 +38,12 @@ type: custom:personal-health-card
 person: Alex          # the name you typed during setup
 title: Morning check  # optional
 header: true          # optional: false hides the title and update time
+look: soft            # optional: soft, outline, plain, bold
+size: normal          # optional: compact, normal, large
+columns: auto         # optional: auto, 1, 2, 3, 4
+accent: "#8e44ad"     # optional: without it, theme colours are used
+icons: true           # optional: false hides section icons
+trends: true          # optional: false hides trend lines
 show:                 # optional: your own layout, in this order
   - ring:active_energy
   - heart_rate
