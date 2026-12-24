@@ -33,6 +33,10 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}
+        self._selected: list[str] = []   # device ids the user chose to track
+
+    def _chosen(self):
+        return [r for r in phones(self.hass) if r.device_id in self._selected]
 
     async def async_step_user(self, user_input=None) -> ConfigFlowResult:
         if self._async_current_entries():
@@ -56,7 +60,7 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
             if not user_input["agree"]:
                 return self.async_abort(reason="consent_required")
             self._data[CONF_CONSENT] = {"by": user_input["by"], "mode": user_input["mode"]}
-            return await self.async_step_discover()
+            return await self.async_step_devices()
         return self.async_show_form(
             step_id="consent",
             data_schema=vol.Schema({
@@ -66,9 +70,36 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
             }),
         )
 
-    # 3 + 4. discovery and permissions
-    async def async_step_discover(self, user_input=None) -> ConfigFlowResult:
+    # 3. choose which devices to track (nothing is touched on the others)
+    async def async_step_devices(self, user_input=None) -> ConfigFlowResult:
         reports = phones(self.hass)
+        errors = {}
+        if user_input is not None:
+            if user_input["devices"]:
+                self._selected = list(user_input["devices"])
+                return await self.async_step_discover()
+            errors["base"] = "no_devices"
+        options = [
+            selector.SelectOptionDict(
+                value=r.device_id,
+                label=f"{r.name} ({'Apple Health' if r.platform == 'ios' else 'Health Connect'}, "
+                      f"{r.count(HAS_DATA)} with data, {r.count(DISABLED)} off)",
+            )
+            for r in reports
+        ]
+        return self.async_show_form(
+            step_id="devices",
+            data_schema=vol.Schema({
+                vol.Required("devices", default=self._selected): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=options, multiple=True)
+                ),
+            }),
+            errors=errors,
+        )
+
+    # 4 + 5. discovery and permissions, for the chosen devices only
+    async def async_step_discover(self, user_input=None) -> ConfigFlowResult:
+        reports = self._chosen()
         lines = []
         for r in reports:
             lines.append(
@@ -96,13 +127,15 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
 
     # people and device order
     async def async_step_people(self, user_input=None) -> ConfigFlowResult:
-        reports = phones(self.hass)
+        reports = self._chosen()
         options = [selector.SelectOptionDict(value=r.device_id, label=f"{r.name} ({r.count(HAS_DATA)} sensors with data)") for r in reports]
         if user_input is not None:
             # only phones the user says are active are kept
-            self._data[CONF_PEOPLE] = [
+            self._data.setdefault(CONF_PEOPLE, []).append(
                 {"name": user_input["name"], "devices": user_input["devices"]}
-            ]
+            )
+            if user_input.get("add_another"):
+                return await self.async_step_people()
             return await self.async_step_history()
         return self.async_show_form(
             step_id="people",
@@ -111,6 +144,7 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Required("devices"): selector.SelectSelector(
                     selector.SelectSelectorConfig(options=options, multiple=True)
                 ),
+                vol.Optional("add_another", default=False): bool,
             }),
         )
 

@@ -15,7 +15,7 @@ Offline tests cover sensor discovery, per-person selection, 48-hour freshness, u
 ## Install
 1. HACS > Custom repositories > add this repo (Integration), install, restart.
 2. Before setup, on each phone open the HA app and allow all health access (iPhone: finish the Health Access sheet; Done stays grey until a data range is chosen. Android: allow Health Connect).
-3. Settings > Devices & services > Add integration. Steps: medical notice, consent, sensor discovery (offers to switch on disabled sensors), person and active phones, history, backup-encryption check.
+3. Settings > Devices & services > Add integration. Steps: medical notice, consent, choose which devices to track (nothing is touched on the others), sensor discovery for those devices (offers to switch on disabled sensors), people and their phones (add as many as needed), history, backup-encryption check.
 4. Dashboard card: `type: custom:personal-health-card` with `person: <name>`.
 
 ## Phone widgets
