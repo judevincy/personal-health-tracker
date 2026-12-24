@@ -24,17 +24,14 @@ class PersonalHealthCard extends HTMLElement {
   getCardSize() { return 6; }
   set hass(hass) {
     this._hass = hass;
-    const prefix = `${this._config.person} `;
     const tiles = {};
-    for (const [id, st] of Object.entries(hass.states)) {
-      if (!id.startsWith("sensor.")) continue;
-      const a = st.attributes;
-      if (!a.group || !a.source_entity || !String(a.friendly_name || "").startsWith(prefix)) continue;
-      if (st.state === "unavailable" || st.state === "unknown") continue;   // hide, never guess
-      (tiles[a.group] = tiles[a.group] || []).push({
-        label: a.friendly_name.slice(prefix.length), value: st.state,
-        unit: a.unit_of_measurement || "", device: a.source_device,
-      });
+    // The "Health summary" sensor of this person lists the best original sensor per metric.
+    const sum = hass.states[Object.keys(hass.states).find((id) => id.startsWith("sensor.") &&
+      hass.states[id].attributes.sources && hass.states[id].attributes.friendly_name === `${this._config.person} Health summary`)];
+    const sources = (sum && sum.attributes.sources) || {};
+    for (const s of Object.values(sources)) {
+      if (s.value === null || s.value === undefined || s.value === "") continue;   // hide, never guess
+      (tiles[s.group] = tiles[s.group] || []).push({ label: s.label, value: s.value, unit: s.unit || "", device: s.device });
     }
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const sections = GROUPS.filter(([g]) => tiles[g]).map(([g, title]) => `

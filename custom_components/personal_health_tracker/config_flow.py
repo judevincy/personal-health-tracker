@@ -14,7 +14,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import selector
 
 from .const import (
-    CONF_CONSENT, CONF_HISTORY_DAYS, CONF_NOTICE_ACCEPTED, CONF_PEOPLE,
+    CONF_CONSENT, CONF_HISTORY_DAYS, CONF_MIRROR, CONF_NOTICE_ACCEPTED, CONF_PEOPLE,
     DOMAIN, HISTORY_CHOICES, MEDICAL_NOTICE,
 )
 from .discovery import DISABLED, HAS_DATA
@@ -46,6 +46,7 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
         self._data: dict[str, Any] = {}
         self._selected: list[str] = []   # device ids the user chose to track
         self._history = "30"
+        self._mirror = False
 
     def _chosen(self):
         return [r for r in phones(self.hass) if r.device_id in self._selected]
@@ -63,6 +64,7 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
         entry = self._get_reconfigure_entry()
         self._data = {**entry.data}
         self._data.pop(CONF_PEOPLE, None)          # people are asked again
+        self._mirror = bool(entry.data.get(CONF_MIRROR, False))
         self._selected = sorted({d for p in entry.data.get(CONF_PEOPLE, []) for d in p["devices"]})
         return await self.async_step_devices()
 
@@ -194,11 +196,14 @@ class HealthTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
                 return await self.async_step_people()
             self._history = user_input["history"]
             self._data[CONF_HISTORY_DAYS] = HISTORY_CHOICES[self._history]
+            self._mirror = bool(user_input.get("mirror", False))
+            self._data[CONF_MIRROR] = self._mirror
             return await self.async_step_backup()
         return self.async_show_form(
             step_id="history",
             data_schema=vol.Schema({
                 vol.Optional("history", default=self._history): vol.In(list(HISTORY_CHOICES)),
+                vol.Optional("mirror", default=self._mirror): bool,
                 BACK: bool,
             }),
         )

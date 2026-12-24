@@ -50,6 +50,7 @@
         "description": "![](/personal_health_tracker/img/history.svg)\n\nHow much past data to bring in, where the phone has it.",
         "data": {
           "history": "History",
+          "mirror": "Also create a copy sensor for each metric (off by default; the originals are used otherwise)",
           "back": "Go back to the previous page (then press Submit)"
         }
       },

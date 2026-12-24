@@ -5,10 +5,12 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, Sen
 from homeassistant.const import EntityCategory
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import slugify
 
+from .const import CONF_MIRROR, DOMAIN
 from .entity import PersonEntity
 from .hub import Hub, signal
 from .metrics import BY_KEY
@@ -16,6 +18,11 @@ from .metrics import BY_KEY
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, add: AddEntitiesCallback) -> None:
     hub: Hub = entry.runtime_data
+    add([Summary(hub, p["name"]) for p in hub.people] + [LastData(hub, p["name"]) for p in hub.people])
+    if not entry.data.get(CONF_MIRROR, False):
+        _remove_copies(hass, entry)
+        return
+
     known: set[tuple[str, str]] = set()
 
     @callback
@@ -30,8 +37,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, add: AddEnt
             add(new)
 
     entry.async_on_unload(async_dispatcher_connect(hass, signal(entry.entry_id), add_new))
-    add([LastData(hub, p["name"]) for p in hub.people])
     add_new()
+
+
+def _remove_copies(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Copies are optional and off by default: drop any copy sensor made by an earlier version."""
+    registry = er.async_get(hass)
+    keep = ("_last_data", "_summary")
+    for ent in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if ent.domain == "sensor" and not ent.unique_id.endswith(keep):
+            registry.async_remove(ent.entity_id)
 
 
 class HealthSensor(PersonEntity, SensorEntity):
@@ -83,3 +98,33 @@ class LastData(PersonEntity, SensorEntity):
     def native_value(self):
         times = [r.updated for r in self.hub.readings.get(self.person, {}).values() if r.updated]
         return max(times) if times else None
+
+
+class Summary(PersonEntity, SensorEntity):
+    """Points at the original sensors: which one is the best live source for each metric.
+
+    State is the number of metrics with live data. The attribute 'sources' holds, per metric,
+    the original entity, its label, group, current value and unit.
+    """
+
+    _attr_icon = "mdi:heart-pulse"
+    _attr_name = "Health summary"
+    _attr_native_unit_of_measurement = "metrics"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, hub: Hub, person: str) -> None:
+        super().__init__(hub, person)
+        self._attr_unique_id = f"{hub.entry.entry_id}_{slugify(person)}_summary"
+
+    @property
+    def native_value(self):
+        return len(self.hub.readings.get(self.person, {}))
+
+    @property
+    def extra_state_attributes(self):
+        out = {}
+        for key, r in self.hub.readings.get(self.person, {}).items():
+            m = BY_KEY[key]
+            out[key] = {"label": m.label, "group": m.group, "value": r.value, "unit": r.unit,
+                        "entity": r.entity_id, "device": r.device_name}
+        return {"sources": out}
