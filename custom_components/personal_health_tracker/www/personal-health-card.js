@@ -34,21 +34,31 @@ class PersonalHealthCard extends HTMLElement {
       (tiles[s.group] = tiles[s.group] || []).push({ label: s.label, value: s.value, unit: s.unit || "", device: s.device });
     }
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const sections = GROUPS.filter(([g]) => tiles[g]).map(([g, title]) => `
-      <h3 class="gh">${icon(g)}<span>${title}</span></h3>
+    const fmt = (v) => (typeof v === "number" ? String(Math.round(v * 10) / 10) : v);
+    const sections = GROUPS.filter(([g]) => tiles[g]).map(([g, title]) => {
+      const devices = [...new Set(tiles[g].map((t) => t.device))];
+      return `<div class="group">
+      <h3 class="gh">${icon(g)}<span>${title}</span>${devices.length === 1 ? `<small>${esc(devices[0])}</small>` : ""}</h3>
       <div class="grid">${tiles[g].map((t) => `
-        <div class="tile"><div class="l">${esc(t.label)}</div>
-        <div class="v">${esc(t.value)} <span class="u">${esc(t.unit)}</span></div>
-        <div class="d">${esc(t.device)}</div></div>`).join("")}</div>`).join("");
-    this.innerHTML = `<ha-card header="${esc(this._config.person)}">
+        <div class="tile"${devices.length > 1 ? ` title="${esc(t.device)}"` : ""}><div class="l">${esc(t.label)}</div>
+        <div class="v">${esc(fmt(t.value))} <span class="u">${esc(t.unit)}</span></div>
+        ${devices.length > 1 ? `<div class="d">${esc(t.device)}</div>` : ""}</div>`).join("")}</div></div>`;
+    }).join("");
+    // Groups flow into as many columns as the card is wide, so the card stays short.
+    this.innerHTML = `<ha-card>
       <style>
-        .wrap{padding:0 16px 16px} .gh{display:flex;align-items:center;gap:10px;margin:18px 0 8px;font-size:15px;font-weight:600} .gh span{opacity:.8}
-        .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-        .tile{border-radius:12px;padding:10px;background:var(--secondary-background-color)}
-        .l{font-size:12px;opacity:.7}.v{font-size:22px;font-weight:600}.u{font-size:12px;font-weight:400;opacity:.7}
-        .d{font-size:11px;opacity:.5}
+        .wrap{padding:10px 12px 12px} h2{margin:0 0 6px;font-size:20px;font-weight:600}
+        .cols{columns:230px;column-gap:14px} .group{break-inside:avoid;margin-bottom:10px}
+        .gh{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:14px;font-weight:600}
+        .gh svg{width:22px;height:22px} .gh small{margin-left:auto;font-size:10px;font-weight:400;opacity:.5}
+        .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+        .tile{border-radius:10px;padding:5px 8px;background:var(--secondary-background-color)}
+        .l{font-size:11px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .v{font-size:17px;font-weight:600;line-height:1.3}.u{font-size:11px;font-weight:400;opacity:.7}
+        .d{font-size:10px;opacity:.5}
       </style>
-      <div class="wrap">${sections || "No live health data yet. Check phone permissions."}</div></ha-card>`;
+      <div class="wrap"><h2>${esc(this._config.person)}</h2>
+      ${sections ? `<div class="cols">${sections}</div>` : "No live health data yet. Check phone permissions."}</div></ha-card>`;
   }
 }
 customElements.define("personal-health-card", PersonalHealthCard);
